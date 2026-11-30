@@ -159,19 +159,20 @@ const T = {
     intro: "텍스트 요청 문장으로부터 생성된 Foley 효과음(발소리, 문 닫히는 소리, 유리 깨지는 소리 등)을 듣고, 각 소리의 <b>전반적 품질</b>과 <b>요청 문장과의 일치도</b>를 1–5점으로 평가하는 실험입니다. 한 문항에는 같은 요청에 대한 여러 소리가 무작위 순서로 제시되며, 어떤 소리가 어떤 시스템의 출력인지는 공개되지 않습니다.",
     fRequests: "평가 문항", fClips: "평가할 소리", fTime: "예상 소요 시간", fMin: "분",
     reqTitle: "참여 조건",
-    reqs: ["<b>헤드폰 착용</b>(밀폐형 권장). 노트북·휴대폰 스피커는 사용하지 마세요.","<b>조용한 환경</b>에서 한 번에 끝까지 진행해 주세요. 중간에 창을 닫아도 같은 브라우저에서 같은 참가자 코드로 이어서 할 수 있습니다.","PC의 Chrome·Edge·Firefox·Safari 최신 버전을 권장합니다."],
+    reqs: ["<b>헤드폰 착용</b>(밀폐형 권장). 노트북·휴대폰 스피커는 사용하지 마세요.","<b>조용한 환경</b>에서 한 번에 끝까지 진행해 주세요. 중간에 창을 닫아도 같은 브라우저로 다시 열면 이어서 할 수 있습니다.","PC의 Chrome·Edge·Firefox·Safari 최신 버전을 권장합니다."],
     consentTitle: "연구 참여 동의",
-    consent: "수집 항목은 참가자 코드(이니셜 또는 닉네임), 연령대, 오디오 관련 경력, 청취 장치, 그리고 평가 점수입니다. 이름·연락처 등 개인을 식별할 수 있는 정보는 수집하지 않으며, 결과는 연구 논문의 통계 분석에만 사용됩니다.",
+    consent: "수집 항목은 오디오 관련 경력, 청취 장치, 평가 점수뿐입니다. 참가자는 자동으로 발급되는 무작위 ID로만 구분되며, 이름·연령·연락처 등 개인을 식별할 수 있는 정보는 수집하지 않습니다. 결과는 연구 논문의 통계 분석에만 사용됩니다.",
     agree: "위 내용을 읽었으며 연구 참여에 동의합니다.",
     start: "시작하기", next: "다음", prev: "이전", finish: "평가 제출",
     infoTitle: "참가자 정보",
-    pid: "참가자 코드", pidHint: "이니셜 또는 닉네임 (예: KEJ, listener07)",
-    age: "연령대", ages: ["선택하세요","20–29","30–39","40–49","50 이상","답하지 않음"],
+    pid: "익명 참가자 ID", pidHint: "자동 발급 · 문의 시 이 ID를 알려 주세요",
     exp: "오디오 관련 경력", exps: ["선택하세요","없음","음향·음성·오디오 AI 연구/개발","음향 엔지니어·사운드 디자이너·음악 전문가"],
     dev: "청취 장치", devs: ["선택하세요","밀폐형 헤드폰","오픈형 헤드폰","이어폰(인이어)","스피커"],
     quiet: "조용한 환경에서 헤드폰으로 청취하고 있습니다.",
     speakerWarn: "스피커로는 평가가 정확하지 않습니다. 가능하면 헤드폰을 사용해 주세요.",
-    resume: n => `이 참가자 코드로 저장된 진행 기록이 있습니다(${n}개 문항 완료). 이어서 진행합니다.`,
+    resumeTitle: "진행 중인 평가가 있습니다",
+    resume: (id, n, m) => `이 브라우저에 저장된 평가(ID ${id})가 있습니다. 본 평가 ${m}문항 중 ${n}문항을 마쳤습니다.`,
+    resumeGo: "이어서 하기", resumeNew: "새로 시작",
     guideTitle: "평가 기준",
     guideLede: "각 소리에 두 가지 점수를 매깁니다. 두 점수는 서로 독립적입니다. 깨끗하지만 요청과 다른 소리는 OVL은 높고 REL은 낮게 평가하세요.",
     rules: ["각 소리는 <b>끝까지 한 번 재생해야</b> 점수 버튼이 활성화됩니다. 몇 번이든 다시 들어도 됩니다.","A, B, C… 라벨과 순서는 문항마다 무작위입니다. 라벨로 시스템을 추측하지 마세요.","한 문항 안의 소리끼리 비교해도 되지만, 점수는 각 소리의 <b>절대적인</b> 수준에 맞춰 주세요.","요청 문장은 영어입니다. 문장의 의미(소리 종류, 순서, 반복, 겹침, 속성)를 기준으로 판단하세요."],
@@ -205,19 +206,20 @@ const T = {
     intro: "You will hear Foley sound effects (footsteps, door slams, breaking glass, …) generated from short text requests, and rate each one on <b>overall quality</b> and <b>relevance to the request</b> on a 1–5 scale. Each page presents several sounds for the same request in random order; which system produced which sound is not revealed.",
     fRequests: "Requests", fClips: "Sounds to rate", fTime: "Estimated time", fMin: "min",
     reqTitle: "Requirements",
-    reqs: ["<b>Wear headphones</b> (closed-back preferred). Do not use laptop or phone speakers.","Work in a <b>quiet room</b> and, if possible, in one sitting. If you close the window you can resume in the same browser with the same participant code.","A recent desktop Chrome, Edge, Firefox, or Safari is recommended."],
+    reqs: ["<b>Wear headphones</b> (closed-back preferred). Do not use laptop or phone speakers.","Work in a <b>quiet room</b> and, if possible, in one sitting. If you close the window, reopening the page in the same browser lets you resume.","A recent desktop Chrome, Edge, Firefox, or Safari is recommended."],
     consentTitle: "Consent",
-    consent: "We collect a participant code (initials or nickname), age group, audio background, listening device, and your ratings. No name, contact, or other identifying information is collected; results are used only for statistical analysis in a research paper.",
+    consent: "We collect only your audio background, listening device, and ratings. You are identified by an automatically issued random ID; no name, age, contact, or other identifying information is collected. Results are used only for statistical analysis in a research paper.",
     agree: "I have read the above and agree to take part.",
     start: "Start", next: "Next", prev: "Back", finish: "Submit",
     infoTitle: "About you",
-    pid: "Participant code", pidHint: "Initials or a nickname (e.g., KEJ, listener07)",
-    age: "Age group", ages: ["Select","20–29","30–39","40–49","50 or older","Prefer not to say"],
+    pid: "Anonymous participant ID", pidHint: "issued automatically · quote it if you contact us",
     exp: "Audio background", exps: ["Select","None","Audio / speech / audio-AI research or development","Audio engineer, sound designer, or music professional"],
     dev: "Listening device", devs: ["Select","Closed-back headphones","Open-back headphones","Earphones (in-ear)","Speakers"],
     quiet: "I am listening with headphones in a quiet environment.",
     speakerWarn: "Ratings on speakers are unreliable. Please use headphones if possible.",
-    resume: n => `Saved progress found for this code (${n} pages done). You will continue from there.`,
+    resumeTitle: "You have a test in progress",
+    resume: (id, n, m) => `This browser holds an unfinished test (ID ${id}): ${n} of ${m} test pages done.`,
+    resumeGo: "Resume", resumeNew: "Start over",
     guideTitle: "Rating guidelines",
     guideLede: "Each sound gets two independent scores. A clean sound that does not match the request should get a high OVL and a low REL.",
     rules: ["The rating buttons unlock after a sound has been <b>played to the end once</b>. You may replay as often as you like.","Labels A, B, C… and their order are randomized on every page; do not infer the system from the label.","You may compare sounds on a page, but rate each on its <b>absolute</b> level.","Judge relevance by the meaning of the request: sound sources, order, repetition, overlap, and attributes."],
@@ -250,17 +252,26 @@ const T = {
 let M = null;                 // manifest
 let lang = localStorage.getItem("mos:lang") || "ko";
 let S = null;                 // session state
+let resumable = null;         // unfinished session found in this browser at load time
 const t = () => T[lang];
 const ax = a => a[lang];
 
+// Anonymous ID: "L-" + 6 characters from an unambiguous alphabet (no 0/O, 1/I/L), from crypto RNG.
+function anonId(){
+  const A = "23456789ABCDEFGHJKMNPQRSTUVWXYZ", b = new Uint8Array(6);
+  crypto.getRandomValues(b);
+  return "L-" + [...b].map(x => A[x % A.length]).join("");
+}
 function newSession(){
   return { step: 0, sessionId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)),
-           info: {}, practice: [], order: [], idx: 0, pidx: 0, ratings: {}, startedAt: new Date().toISOString(),
+           info: { pid: anonId() }, practice: [], order: [], idx: 0, pidx: 0, ratings: {}, startedAt: new Date().toISOString(),
            submitted: false };
 }
-// Progress is stored per participant code, so a shared lab PC never resumes someone else's session.
-function save(){ if (!S.info.pid) return; try{ localStorage.setItem(LS_KEY + ":" + S.info.pid, JSON.stringify(S)); }catch(e){} }
-function load(pid){ try{ return JSON.parse(localStorage.getItem(LS_KEY + ":" + pid) || "null"); }catch(e){ return null; } }
+// One active session per browser. It is saved only after consent (step ≥ 1), so merely opening the page
+// never overwrites an unfinished session; the intro then offers "resume" or "start over".
+const CUR = LS_KEY + ":current";
+function save(){ if (S.step < 1) return; try{ localStorage.setItem(CUR, JSON.stringify(S)); }catch(e){} }
+function loadCurrent(){ try{ return JSON.parse(localStorage.getItem(CUR) || "null"); }catch(e){ return null; } }
 
 /* Seeded shuffle: mulberry32 over a 32-bit FNV-1a hash of participant code + session id. */
 function fnv(s){ let h = 0x811c9dc5; for (const ch of s){ h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193); } return h >>> 0; }
@@ -322,11 +333,18 @@ function viewIntro(app){
       <div class="fact"><b>≈ ${k.min} ${t().fMin}</b><span>${t().fTime}</span></div>
     </div>
     <div class="card"><h3>${t().reqTitle}</h3><ul class="clean">${t().reqs.map(x => `<li>${x}</li>`).join("")}</ul></div>
+    ${resumable ? `<div class="card" style="border-color:var(--violet-lo)"><h3>${t().resumeTitle}</h3>
+      <p class="hint" style="margin:0 0 12px">${esc(t().resume(resumable.info.pid, resumable.idx, resumable.order.length))}</p>
+      <button class="btn" id="resumeGo">${t().resumeGo} →</button> <button class="btn ghost" id="resumeNew">${t().resumeNew}</button></div>` : ""}
     <div class="card"><h3>${t().consentTitle}</h3><p class="hint" style="margin:0">${t().consent}</p>
       <label class="chk"><input type="checkbox" id="agree"> <span>${t().agree}</span></label></div>
     <div class="actions"><button class="btn" id="go" disabled>${t().start} →</button></div>`;
   $("#agree").onchange = e => { $("#go").disabled = !e.target.checked; };
-  $("#go").onclick = () => go(1);
+  $("#go").onclick = () => { resumable = null; go(1); };
+  if (resumable){
+    $("#resumeGo").onclick = () => { S = resumable; resumable = null; go(Math.max(2, Math.min(S.step, 5))); };
+    $("#resumeNew").onclick = () => { resumable = null; render(); };
+  }
 }
 
 function viewInfo(app){
@@ -337,9 +355,8 @@ function viewInfo(app){
   app.innerHTML = `
     <span class="eyebrow">Step 2</span><h2>${t().infoTitle}</h2>
     <div class="card">
-      <label class="f" for="pid">${t().pid}<small>${t().pidHint}</small></label>
-      <input type="text" id="pid" maxlength="40" autocomplete="off" value="${esc(i.pid || "")}">
-      <label class="f" for="age">${t().age}</label><select id="age">${opt("ages", i.age)}</select>
+      <label class="f">${t().pid}<small>${t().pidHint}</small></label>
+      <p style="font:500 1.05rem 'JetBrains Mono',monospace;margin:0;color:var(--violet)">${esc(i.pid)}</p>
       <label class="f" for="exp">${t().exp}</label><select id="exp">${opt("exps", i.exp)}</select>
       <label class="f" for="dev">${t().dev}</label><select id="dev">${opt("devs", i.dev)}</select>
       <p class="warn" id="spk" hidden>${t().speakerWarn}</p>
@@ -347,26 +364,16 @@ function viewInfo(app){
     </div>
     <div class="actions"><button class="btn ghost" id="back">← ${t().prev}</button><button class="btn" id="go" disabled>${t().next} →</button></div>`;
   const check = () => {
-    const ok = $("#pid").value.trim().length >= 2 && $("#age").value && $("#exp").value && $("#dev").value && $("#quiet").checked;
+    const ok = $("#exp").value && $("#dev").value && $("#quiet").checked;
     $("#go").disabled = !ok;
     $("#spk").hidden = $("#dev").value !== "Speakers";
   };
-  ["pid","age","exp","dev","quiet"].forEach(id => { $("#" + id).oninput = check; $("#" + id).onchange = check; });
+  ["exp","dev","quiet"].forEach(id => { $("#" + id).oninput = check; $("#" + id).onchange = check; });
   check();
   $("#back").onclick = () => go(0);
   $("#go").onclick = () => {
-    const pid = $("#pid").value.trim();
-    const info = { pid, age: $("#age").value, exp: $("#exp").value, dev: $("#dev").value, quiet: true };
-    // Same code, unfinished session in this browser → continue it with its original randomization.
-    const prev = load(pid);
-    if (prev && !prev.submitted && prev.order && prev.order.length && prev.sessionId !== S.sessionId){
-      S = prev; S.info = info;
-      const n = S.idx;
-      alert(t().resume(n));
-      go(Math.max(2, Math.min(S.step, 5)));
-      return;
-    }
-    if (S.info.pid !== pid || !S.order.length){ S.info = info; buildOrder(); } else S.info = info;
+    S.info = { pid: S.info.pid, exp: $("#exp").value, dev: $("#dev").value, quiet: true };
+    if (!S.order.length) buildOrder();
     go(2);
   };
 }
@@ -488,13 +495,13 @@ function viewTrial(app){
 }
 
 /* ------------------------------------------------------------------ results */
-const COLS = ["test_id","session_id","participant","lang","age","expertise","device","phase","page","rid","comp_type","sid","position",
+const COLS = ["test_id","session_id","participant","lang","expertise","device","phase","page","rid","comp_type","sid","position",
               ...C.AXES.map(a => a.key),"plays","listened_s","page_s","started_at","finished_at"];
 function rows(){
   const out = [], fin = S.finishedAt || new Date().toISOString();
   const add = (phase, list) => list.forEach((tr, n) => tr.clips.forEach(sid => {
     const R = S.ratings[rkey(phase, tr.rid, sid)] || {}, q = reqById(tr.rid);
-    out.push([C.TEST_ID, S.sessionId, S.info.pid, lang, S.info.age, S.info.exp, S.info.dev, phase, n + 1, tr.rid, q.type || "", sid, R.pos || "",
+    out.push([C.TEST_ID, S.sessionId, S.info.pid, lang, S.info.exp, S.info.dev, phase, n + 1, tr.rid, q.type || "", sid, R.pos || "",
               ...C.AXES.map(a => R[a.key] ?? ""), R.plays || 0, (R.listened || 0).toFixed(2), (R.pageSec || 0).toFixed(1), S.startedAt, fin]);
   }));
   add("practice", S.practice); add("test", S.order);
@@ -546,6 +553,8 @@ fetch(C.MANIFEST_URL, { cache: "no-store" }).then(r => { if (!r.ok) throw 0; ret
   M = m;
   if (!M.requests || !M.requests.filter(q => !q.practice).length) throw 0;
   S = newSession();
+  const p = loadCurrent();
+  resumable = (p && !p.submitted && p.order && p.order.length) ? p : null;
   render();
 }).catch(() => { S = newSession(); chrome(); $("#app").innerHTML = `<h2>${t().noStim}</h2>`; });
 })();

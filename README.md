@@ -8,7 +8,7 @@ GitHub Pages 정적 사이트 + Google Apps Script(→ Google Sheet) 수집 구�
 ## 구조
 
 ```
-index.html              평가 페이지 (KO/EN, 블라인드, 무작위 순서, 끝까지 재생해야 점수 활성화, 이어하기)
+index.html              평가 페이지 (KO/EN, 블라인드, 익명 ID, 무작위 순서, 끝까지 재생해야 점수 활성화, 이어하기)
 config.js               설정: Apps Script URL, 평가 축(OVL/REL), TEST_ID
 stimuli/                build_stimuli.py가 생성 (익명 파일명 .wav + stimuli.json)
 apps_script/Code.gs     결과 수집용 Apps Script
@@ -47,13 +47,7 @@ python tools/build_stimuli.py --requests mos_requests.csv --raw raw \
 
 ## 4. GitHub Pages 배포
 
-```bash
-git init && git add . && git commit -m "MOS listening test" && git branch -M main
-gh repo create JJJ33325/foley-mos --public --source=. --push
-gh api -X POST repos/JJJ33325/foley-mos/pages -f "source[branch]=main" -f "source[path]=/"
-```
-
-(`gh` 없이: github.com에서 `foley-mos` 저장소 생성 → push → Settings → Pages → Branch `main` / root)
+Settings → Pages: Source `Deploy from a branch`, Branch `main` / `(root)`. `main`에 push하면 1–2분 뒤 자동 재배포됩니다.
 
 ## 5. 분석
 
@@ -74,4 +68,5 @@ python tools/analyze_mos.py results/*.csv --key private/system_key.json --target
 | 블라인드 | 익명 파일명 + S코드, 시스템명 비공개 | 라벨 편향 방지 |
 | 순서 | 청취자별 seed로 문항·시스템 순서 무작위 | 순서 효과 상쇄 |
 | 재생 강제 | 실제 재생 시간 ≥ 90%일 때만 점수 활성화 (끝으로 seek해도 해제 안 됨) | 미청취 평가 방지 |
+| 참가자 정보 | 자동 발급 무작위 ID(`L-XXXXXX`), 오디오 경력·청취 장치만 수집 (이름·연령 미수집) | 익명성; 경력·장치는 청취자 구성 보고·스피커 청취자 제외용 |
 | Hidden reference | `reference`(원 녹음)를 같은 조건으로 포함 | 상한 기준, 청취자 선별 기준 |
