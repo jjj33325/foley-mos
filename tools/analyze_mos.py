@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Summarize MOS results.
+
+    python tools/analyze_mos.py results/*.csv --key private/system_key.json --target foleybridge
+
+Input: CSVs downloaded from the page or exported from the Google Sheet (same columns; a leading
+'received_at' column from the Sheet is ignored).
+
+Steps
+  1. keep phase == test; deduplicate resubmissions (last row per session, rid, sid)
+  2. drop incomplete sessions (fewer rated clips than the manifest's test set)
+  3. optional screening: --min-ref X drops listeners whose mean REL on --ref-system is below X
+  4. per system: N ratings, listeners, mean ± SD, 95 % CI by cluster bootstrap over listeners
+  5. per composition type: mean
+  6. target vs every other system: two-sided Wilcoxon signed-rank on ratings paired by (listener, request),
+     Holm-corrected within each axis
+"""
+import argparse, json, sys
+import numpy as np
+import pandas as pd
+from scipy.stats import wilcoxon
+
+
+def holm(p):
+    p = np.asarray(p, float); o = np.argsort(p); m = len(p); adj = np.empty(m); run = 0.0
+    for k, i in enumerate(o):
+        run = max(run, min(1.0, (m - k) * p[i])); adj[i] = run
+    return adj
+
+
+def boot_ci(df, axis, n=2000, seed=0):
+    """95 % CI of the mean, resampling listeners (ratings of one listener stay together)."""
+    rng = np.random.default_rng(seed)
+    g = [v[axis].to_numpy(float) for _, v in df.groupby("session_id")]
+    if len(g) < 2:
+        return (np.nan, np.nan)
+    sums = np.array([x.sum() for x in g]); cnts = np.array([len(x) for x in g])
+    idx = rng.integers(0, len(g), size=(n, len(g)))
+    means = sums[idx].sum(1) / cnts[idx].sum(1)
+    return tuple(np.percentile(means, [2.5, 97.5]))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("csv", nargs="+")
+    ap.add_argument("--key", required=True, help="private/system_key.json from build_stimuli.py")
+    ap.add_argument("--target", default="foleybridge")
+    ap.add_argument("--axes", default="OVL,REL")
+    ap.add_argument("--ref-system", default="reference")
+    ap.add_argument("--min-ref", type=float, default=None)
+    ap.add_argument("--out", default="mos_summary.csv")
+    a = ap.parse_args()
+    axes = a.axes.split(",")
+
+    key = json.load(open(a.key, encoding="utf-8"))
+    sid2sys = key["sid_to_system"]
+    n_expected = sum(1 for c in key["clips"] if not next(r for r in key["requests"] if r["rid"] == c["rid"])["practice"])
+
+    df = pd.concat([pd.read_csv(f, encoding="utf-8-sig") for f in a.csv], ignore_index=True)
+    df = df[df["phase"] == "test"].copy()
+    df["system"] = df["sid"].map(sid2sys)
+    if df["system"].isna().any():
+        sys.exit(f"[error] unknown sid(s): {sorted(df.loc[df.system.isna(), 'sid'].unique())}")
+    order_col = "received_at" if "received_at" in df else "finished_at"
+    df = df.sort_values(order_col).drop_duplicates(["session_id", "rid", "sid"], keep="last")
+    df = df.dropna(subset=axes)
+
+    cnt = df.groupby("session_id").size()
+    incomplete = cnt[cnt < n_expected].index
+    df = df[~df.session_id.isin(incomplete)]
+    print(f"sessions: {cnt.size} received, {len(incomplete)} incomplete dropped (expected {n_expected} rated clips each)")
+
+    dup = df.groupby("participant").session_id.nunique()
+    if (dup > 1).any():
+        print(f"[warn] participant codes with >1 complete session (kept all, check manually): {list(dup[dup > 1].index)}")
+
+    if a.min_ref is not None:
+        ref = df[df.system == a.ref_system].groupby("session_id")["REL"].mean()
+        bad = ref[ref < a.min_ref].index
+        df = df[~df.session_id.isin(bad)]
+        print(f"screening: {len(bad)} listener(s) with mean REL({a.ref_system}) < {a.min_ref} removed")
+    L = df.session_id.nunique()
+    print(f"listeners analysed: {L}\n")
+
+    rows = []
+    for s, g in df.groupby("system"):
+        r = {"system": s, "N": len(g), "listeners": g.session_id.nunique()}
+        for x in axes:
+            lo, hi = boot_ci(g, x)
+            r.update({f"{x}_mean": g[x].mean(), f"{x}_sd": g[x].std(ddof=1), f"{x}_ci_lo": lo, f"{x}_ci_hi": hi})
+        rows.append(r)
+    summ = pd.DataFrame(rows).sort_values(f"{axes[0]}_mean")
+    print("## MOS (mean ± SD, [95% CI, listener bootstrap])")
+    for _, r in summ.iterrows():
+        cells = "  ".join(f"{x} {r[f'{x}_mean']:.2f} ± {r[f'{x}_sd']:.2f} [{r[f'{x}_ci_lo']:.2f}, {r[f'{x}_ci_hi']:.2f}]" for x in axes)
+        print(f"{r.system:>16}  N={r.N:<4} {cells}")
+    summ.to_csv(a.out, index=False)
+
+    print("\n## By composition type (mean)")
+    print(df.pivot_table(index="system", columns="comp_type", values=axes, aggfunc="mean").round(2).to_string())
+
+    if a.target in set(df.system):
+        print(f"\n## {a.target} vs others — Wilcoxon signed-rank, paired by (listener, request), Holm-corrected")
+        for x in axes:
+            w = df.pivot_table(index=["session_id", "rid"], columns="system", values=x)
+            res = []
+            for s in [c for c in w.columns if c != a.target]:
+                p = w[[a.target, s]].dropna()
+                d = p[a.target] - p[s]
+                if (d != 0).sum() == 0:
+                    res.append((s, len(p), 0.0, np.nan, np.nan)); continue
+                st = wilcoxon(p[a.target], p[s], zero_method="wilcox", alternative="two-sided")
+                res.append((s, len(p), d.mean(), st.statistic, st.pvalue))
+            ph = holm([r[4] if np.isfinite(r[4]) else 1.0 for r in res])
+            print(f"[{x}]")
+            for (s, n, md, W, p), q in zip(res, ph):
+                print(f"   vs {s:>16}: n={n:<4} mean diff {md:+.3f}  W={W}  p={p:.2e}  p_holm={q:.2e}")
+    print(f"\nsummary table -> {a.out}")
+
+
+if __name__ == "__main__":
+    main()

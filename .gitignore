@@ -1,0 +1,8 @@
+# system mapping + salt: publishing this un-blinds the test
+private/
+# raw system outputs (names reveal the systems)
+raw/
+results/
+mos_summary.csv
+__pycache__/
+.DS_Store

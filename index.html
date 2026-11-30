@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F4F3EF">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Foley Sound Generation — Listening Test (MOS)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  /* Palette and type follow jjj33325.github.io/sbcfm-demo.
+     No system is coloured here: the test is blind, so every clip looks the same. */
+  :root{
+    --paper:#F4F3EF; --card:#FFFFFF; --ink:#17171B; --dim:#6A6A75; --faint:#9A9AA4;
+    --rule:#DEDDD7; --rule-lo:#E8E7E2; --violet:#440154; --violet-lo:#7A3E8C;
+    --violet-wash:rgba(68,1,84,.055); --teal:#1B7F7A; --yellow:#FDE725; --red:#A3302A;
+    --wrap:960px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Plus Jakarta Sans","Pretendard",system-ui,sans-serif;
+    font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;
+  }
+  :lang(ko) body, body:lang(ko){font-family:"Pretendard","Plus Jakarta Sans",system-ui,sans-serif}
+  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 26px}
+  a{color:var(--teal);text-decoration:none} a:hover{color:var(--violet)}
+  :focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:3px}
+  p{margin:0 0 1em}
+  h1,h2,h3{font-family:"Outfit","Pretendard",system-ui,sans-serif;letter-spacing:-.015em;margin:0}
+  h1{font-size:clamp(1.8rem,3.6vw,2.6rem);font-weight:600;line-height:1.18}
+  h1 .hl{color:var(--violet);background:linear-gradient(transparent 62%, rgba(253,231,37,.55) 62%)}
+  h2{font-size:clamp(1.35rem,2.3vw,1.8rem);font-weight:600;line-height:1.25;margin-bottom:14px}
+  h3{font-size:1rem;font-weight:600;margin-bottom:6px}
+
+  nav.bar{position:sticky;top:0;z-index:60;background:rgba(244,243,239,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--rule-lo)}
+  .bar-in{max-width:var(--wrap);margin:0 auto;padding:0 26px;height:50px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .bar-name{font-family:"Outfit",sans-serif;font-weight:700;font-size:.95rem;white-space:nowrap}
+  .bar-name span{color:var(--violet)}
+  .bar-r{display:flex;align-items:center;gap:14px}
+  .steps{font-family:"JetBrains Mono",monospace;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+  .lang{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden;background:var(--card)}
+  .lang button{border:0;background:transparent;font:500 .72rem "JetBrains Mono",monospace;padding:4px 10px;color:var(--dim);cursor:pointer}
+  .lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .progress{height:3px;background:var(--rule-lo)}
+  .progress i{display:block;height:100%;width:0;background:var(--violet);transition:width .3s}
+
+  main{padding:46px 0 80px}
+  .kicker{display:inline-flex;align-items:center;gap:10px;font-family:"JetBrains Mono",monospace;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);border:1px solid var(--rule);border-radius:999px;padding:6px 16px;margin-bottom:22px;background:var(--card)}
+  .kicker b{color:var(--teal);font-weight:500}
+  .kicker i{width:5px;height:5px;border-radius:50%;background:var(--violet);display:block}
+  .eyebrow{font-family:"JetBrains Mono",monospace;font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);display:block;margin-bottom:8px}
+  .lede{color:var(--dim);font-size:1.02rem;max-width:72ch}
+  .card{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:22px 24px;margin-bottom:16px}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:22px 0}
+  .fact{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:14px 16px}
+  .fact b{display:block;font-family:"Outfit",sans-serif;font-size:1.35rem;font-weight:600;color:var(--violet)}
+  .fact span{font-size:.82rem;color:var(--dim)}
+  ul.clean{margin:0;padding-left:1.15em} ul.clean li{margin:.25em 0;color:var(--dim)} ul.clean li b{color:var(--ink)}
+
+  .scale{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:8px}
+  .scale th,.scale td{border-bottom:1px solid var(--rule-lo);padding:7px 10px;text-align:left;vertical-align:top}
+  .scale th{font-family:"JetBrains Mono",monospace;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:400}
+  .scale td:first-child{font-family:"Outfit",sans-serif;font-weight:600;width:52px;color:var(--violet)}
+
+  label.f{display:block;font-weight:600;font-size:.9rem;margin:16px 0 6px}
+  label.f small{font-weight:400;color:var(--faint);margin-left:6px}
+  input[type=text],select{width:100%;max-width:420px;font:inherit;padding:9px 12px;border:1px solid var(--rule);border-radius:6px;background:#fff;color:var(--ink)}
+  .chk{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:.94rem;color:var(--dim)}
+  .chk input{margin-top:5px;accent-color:var(--violet)}
+
+  .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:26px}
+  .btn{display:inline-flex;align-items:center;gap:8px;font:500 .9rem "Outfit","Pretendard",sans-serif;padding:10px 22px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;transition:background .16s,border-color .16s}
+  .btn:hover:not(:disabled){background:var(--violet);border-color:var(--violet)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
+  .btn.ghost:hover:not(:disabled){color:#fff}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .hint{font-size:.84rem;color:var(--faint)}
+  .warn{font-size:.86rem;color:var(--red)}
+
+  /* ---------- trial ---------- */
+  .req{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--violet);border-radius:8px;padding:18px 22px;margin:8px 0 22px}
+  .req .eyebrow{color:var(--violet-lo)}
+  .req p{font-family:"Outfit","Pretendard",sans-serif;font-size:1.28rem;font-weight:500;line-height:1.45;margin:0;color:var(--ink)}
+  .clip{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:14px 18px;margin-bottom:12px;transition:border-color .2s,box-shadow .2s}
+  .clip.done{border-color:var(--rule)}
+  .clip.active{border-color:var(--violet-lo);box-shadow:0 0 0 3px var(--violet-wash)}
+  .clip-h{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+  .clip-h .lab{font-family:"Outfit",sans-serif;font-weight:700;font-size:1.05rem;width:84px;flex:none}
+  .clip-h audio{flex:1;height:36px;min-width:0}
+  .clip-h .st{font-family:"JetBrains Mono",monospace;font-size:.62rem;letter-spacing:.06em;color:var(--faint);width:94px;text-align:right;flex:none}
+  .clip-h .st.ok{color:var(--teal)}
+  .axis{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:5px 0}
+  .axis .an{font-size:.82rem;font-weight:600;width:84px;flex:none;color:var(--dim)}
+  .seg{display:flex;flex:1;min-width:280px;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+  .seg label{flex:1;text-align:center;cursor:pointer;font-size:.78rem;padding:7px 2px;border-right:1px solid var(--rule-lo);color:var(--dim);user-select:none;line-height:1.25}
+  .seg label:last-child{border-right:0}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg label:hover{background:var(--violet-wash);color:var(--ink)}
+  .seg label.on{background:var(--violet);color:#fff}
+  .seg.locked label{cursor:not-allowed;opacity:.4}
+  .seg.locked label:hover{background:transparent;color:var(--dim)}
+  .remind{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+  .remind div{font-size:.82rem;color:var(--dim);background:rgba(0,0,0,.022);border:1px solid var(--rule-lo);border-radius:6px;padding:9px 12px}
+  .remind b{color:var(--ink)}
+  @media (max-width:640px){
+    .remind{grid-template-columns:1fr}
+    .clip-h{flex-wrap:wrap} .clip-h .lab{width:auto} .clip-h .st{width:auto}
+    .clip-h audio{flex-basis:100%;order:3}
+    .axis .an{width:100%}
+    .seg{min-width:0} .seg label{font-size:.7rem}
+  }
+
+  pre.code{background:#17171B;color:#E8E7E2;border-radius:6px;padding:12px 14px;font:400 .78rem/1.55 "JetBrains Mono",monospace;overflow:auto}
+  footer{border-top:1px solid var(--rule);padding:28px 0 40px;font-size:.84rem;color:var(--faint)}
+  footer a{color:var(--dim)}
+</style>
+</head>
+<body>
+<nav class="bar">
+  <div class="bar-in">
+    <div class="bar-name">Foley · <span>Listening Test</span></div>
+    <div class="bar-r">
+      <span class="steps" id="stepLabel"></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ko" aria-pressed="true">KO</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+  <div class="progress"><i id="bar"></i></div>
+</nav>
+
+<main><div class="wrap" id="app"><p class="hint">Loading…</p></div></main>
+
+<footer><div class="wrap" id="foot"></div></footer>
+
+<script src="config.js"></script>
+<script>
+(() => {
+"use strict";
+const C = window.MOS_CONFIG;
+const LS_KEY = "mos:" + C.TEST_ID;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+/* ------------------------------------------------------------------ text */
+const T = {
+  ko: {
+    steps: ["소개","참가자 정보","평가 기준","볼륨 조정","연습","본 평가","완료"],
+    kicker: "청취 평가 · MOS",
+    title: 'Foley 효과음 생성 <span class="hl">청취 평가</span>',
+    intro: "텍스트 요청 문장으로부터 생성된 Foley 효과음(발소리, 문 닫히는 소리, 유리 깨지는 소리 등)을 듣고, 각 소리의 <b>전반적 품질</b>과 <b>요청 문장과의 일치도</b>를 1–5점으로 평가하는 실험입니다. 한 문항에는 같은 요청에 대한 여러 소리가 무작위 순서로 제시되며, 어떤 소리가 어떤 시스템의 출력인지는 공개되지 않습니다.",
+    fRequests: "평가 문항", fClips: "평가할 소리", fTime: "예상 소요 시간", fMin: "분",
+    reqTitle: "참여 조건",
+    reqs: ["<b>헤드폰 착용</b>(밀폐형 권장). 노트북·휴대폰 스피커는 사용하지 마세요.","<b>조용한 환경</b>에서 한 번에 끝까지 진행해 주세요. 중간에 창을 닫아도 같은 브라우저에서 같은 참가자 코드로 이어서 할 수 있습니다.","PC의 Chrome·Edge·Firefox·Safari 최신 버전을 권장합니다."],
+    consentTitle: "연구 참여 동의",
+    consent: "수집 항목은 참가자 코드(이니셜 또는 닉네임), 연령대, 오디오 관련 경력, 청취 장치, 그리고 평가 점수입니다. 이름·연락처 등 개인을 식별할 수 있는 정보는 수집하지 않으며, 결과는 연구 논문의 통계 분석에만 사용됩니다.",
+    agree: "위 내용을 읽었으며 연구 참여에 동의합니다.",
+    start: "시작하기", next: "다음", prev: "이전", finish: "평가 제출",
+    infoTitle: "참가자 정보",
+    pid: "참가자 코드", pidHint: "이니셜 또는 닉네임 (예: KEJ, listener07)",
+    age: "연령대", ages: ["선택하세요","20–29","30–39","40–49","50 이상","답하지 않음"],
+    exp: "오디오 관련 경력", exps: ["선택하세요","없음","음향·음성·오디오 AI 연구/개발","음향 엔지니어·사운드 디자이너·음악 전문가"],
+    dev: "청취 장치", devs: ["선택하세요","밀폐형 헤드폰","오픈형 헤드폰","이어폰(인이어)","스피커"],
+    quiet: "조용한 환경에서 헤드폰으로 청취하고 있습니다.",
+    speakerWarn: "스피커로는 평가가 정확하지 않습니다. 가능하면 헤드폰을 사용해 주세요.",
+    resume: n => `이 참가자 코드로 저장된 진행 기록이 있습니다(${n}개 문항 완료). 이어서 진행합니다.`,
+    guideTitle: "평가 기준",
+    guideLede: "각 소리에 두 가지 점수를 매깁니다. 두 점수는 서로 독립적입니다. 깨끗하지만 요청과 다른 소리는 OVL은 높고 REL은 낮게 평가하세요.",
+    rules: ["각 소리는 <b>끝까지 한 번 재생해야</b> 점수 버튼이 활성화됩니다. 몇 번이든 다시 들어도 됩니다.","A, B, C… 라벨과 순서는 문항마다 무작위입니다. 라벨로 시스템을 추측하지 마세요.","한 문항 안의 소리끼리 비교해도 되지만, 점수는 각 소리의 <b>절대적인</b> 수준에 맞춰 주세요.","요청 문장은 영어입니다. 문장의 의미(소리 종류, 순서, 반복, 겹침, 속성)를 기준으로 판단하세요."],
+    score: "점수", meaning: "의미",
+    calibTitle: "볼륨 조정",
+    calibLede: "아래 소리를 재생하면서 <b>편안하게 들리는 크기</b>로 볼륨을 맞추세요. 평가가 끝날 때까지 볼륨을 바꾸지 마세요. 모든 평가 음원은 같은 라우드니스로 정규화되어 있습니다.",
+    calibOk: "볼륨을 맞췄습니다.",
+    practiceTitle: "연습 문항",
+    practiceLede: "본 평가와 같은 형식의 연습입니다. 연습 점수는 분석에 사용되지 않습니다.",
+    trial: (i, n) => `문항 ${i} / ${n}`, practice: (i, n) => `연습 ${i} / ${n}`,
+    request: "요청 문장 (Text request)",
+    sample: "소리", notPlayed: "재생 전", playing: "재생 중", played: "청취 완료",
+    needAll: "모든 소리를 끝까지 듣고 두 항목 모두 평가해야 다음으로 넘어갈 수 있습니다.",
+    practiceDone: "연습이 끝났습니다. 이제 본 평가를 시작합니다.",
+    doneTitle: "평가가 끝났습니다. 감사합니다!",
+    sending: "결과를 전송하는 중입니다…",
+    sent: "결과가 서버에 저장되었습니다.",
+    sentOpaque: "결과를 전송했습니다. (브라우저 보안 정책상 저장 확인 응답은 받지 못했습니다. 아래 CSV도 내려받아 연구자에게 보내 주시면 안전합니다.)",
+    sendFail: "서버 전송에 실패했습니다. 아래 버튼으로 CSV 파일을 내려받아 연구자 이메일로 보내 주세요.",
+    noServer: "아래 버튼으로 결과 CSV 파일을 내려받아 연구자 이메일로 보내 주세요.",
+    dl: "결과 CSV 다운로드", resend: "다시 전송",
+    noStim: "평가 음원이 아직 준비되지 않았습니다. 연구자에게 문의해 주세요.",
+    contact: "문의",
+    remindOVL: "<b>OVL</b> · 요청 문장은 무시하고, 소리 자체의 자연스러움과 깨끗함(잡음·왜곡·인공음).",
+    remindREL: "<b>REL</b> · 소리 종류, 사건 순서·겹침·반복 횟수, 세기·크기·밝기·잔향이 요청과 맞는가."
+  },
+  en: {
+    steps: ["Intro","Participant","Guidelines","Volume","Practice","Test","Done"],
+    kicker: "Listening test · MOS",
+    title: 'Foley sound generation <span class="hl">listening test</span>',
+    intro: "You will hear Foley sound effects (footsteps, door slams, breaking glass, …) generated from short text requests, and rate each one on <b>overall quality</b> and <b>relevance to the request</b> on a 1–5 scale. Each page presents several sounds for the same request in random order; which system produced which sound is not revealed.",
+    fRequests: "Requests", fClips: "Sounds to rate", fTime: "Estimated time", fMin: "min",
+    reqTitle: "Requirements",
+    reqs: ["<b>Wear headphones</b> (closed-back preferred). Do not use laptop or phone speakers.","Work in a <b>quiet room</b> and, if possible, in one sitting. If you close the window you can resume in the same browser with the same participant code.","A recent desktop Chrome, Edge, Firefox, or Safari is recommended."],
+    consentTitle: "Consent",
+    consent: "We collect a participant code (initials or nickname), age group, audio background, listening device, and your ratings. No name, contact, or other identifying information is collected; results are used only for statistical analysis in a research paper.",
+    agree: "I have read the above and agree to take part.",
+    start: "Start", next: "Next", prev: "Back", finish: "Submit",
+    infoTitle: "About you",
+    pid: "Participant code", pidHint: "Initials or a nickname (e.g., KEJ, listener07)",
+    age: "Age group", ages: ["Select","20–29","30–39","40–49","50 or older","Prefer not to say"],
+    exp: "Audio background", exps: ["Select","None","Audio / speech / audio-AI research or development","Audio engineer, sound designer, or music professional"],
+    dev: "Listening device", devs: ["Select","Closed-back headphones","Open-back headphones","Earphones (in-ear)","Speakers"],
+    quiet: "I am listening with headphones in a quiet environment.",
+    speakerWarn: "Ratings on speakers are unreliable. Please use headphones if possible.",
+    resume: n => `Saved progress found for this code (${n} pages done). You will continue from there.`,
+    guideTitle: "Rating guidelines",
+    guideLede: "Each sound gets two independent scores. A clean sound that does not match the request should get a high OVL and a low REL.",
+    rules: ["The rating buttons unlock after a sound has been <b>played to the end once</b>. You may replay as often as you like.","Labels A, B, C… and their order are randomized on every page; do not infer the system from the label.","You may compare sounds on a page, but rate each on its <b>absolute</b> level.","Judge relevance by the meaning of the request: sound sources, order, repetition, overlap, and attributes."],
+    score: "Score", meaning: "Meaning",
+    calibTitle: "Set your volume",
+    calibLede: "Play the sound below and set the volume to a <b>comfortable level</b>. Keep it unchanged until the end. All test sounds are normalized to the same loudness.",
+    calibOk: "The volume is set.",
+    practiceTitle: "Practice",
+    practiceLede: "Practice in the same format as the test. Practice ratings are not analyzed.",
+    trial: (i, n) => `Page ${i} / ${n}`, practice: (i, n) => `Practice ${i} / ${n}`,
+    request: "Text request",
+    sample: "Sound", notPlayed: "not played", playing: "playing", played: "listened",
+    needAll: "Play every sound to the end and give both ratings to continue.",
+    practiceDone: "Practice finished. The test starts now.",
+    doneTitle: "All done — thank you!",
+    sending: "Sending your results…",
+    sent: "Your results were saved on the server.",
+    sentOpaque: "Results sent. (The browser's security policy hides the server's confirmation; please also download the CSV below and email it to the researcher.)",
+    sendFail: "Sending failed. Please download the CSV below and email it to the researcher.",
+    noServer: "Please download the CSV below and email it to the researcher.",
+    dl: "Download results (CSV)", resend: "Send again",
+    noStim: "The test audio is not ready yet. Please contact the researcher.",
+    contact: "Contact",
+    remindOVL: "<b>OVL</b> · ignore the request; naturalness and cleanliness of the sound (noise, distortion, artifacts).",
+    remindREL: "<b>REL</b> · do the sources, order / overlap / count of events, and attack, size, brightness, reverberation match the request?"
+  }
+};
+
+/* ------------------------------------------------------------------ state */
+let M = null;                 // manifest
+let lang = localStorage.getItem("mos:lang") || "ko";
+let S = null;                 // session state
+const t = () => T[lang];
+const ax = a => a[lang];
+
+function newSession(){
+  return { step: 0, sessionId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)),
+           info: {}, practice: [], order: [], idx: 0, pidx: 0, ratings: {}, startedAt: new Date().toISOString(),
+           submitted: false };
+}
+// Progress is stored per participant code, so a shared lab PC never resumes someone else's session.
+function save(){ if (!S.info.pid) return; try{ localStorage.setItem(LS_KEY + ":" + S.info.pid, JSON.stringify(S)); }catch(e){} }
+function load(pid){ try{ return JSON.parse(localStorage.getItem(LS_KEY + ":" + pid) || "null"); }catch(e){ return null; } }
+
+/* Seeded shuffle: mulberry32 over a 32-bit FNV-1a hash of participant code + session id. */
+function fnv(s){ let h = 0x811c9dc5; for (const ch of s){ h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193); } return h >>> 0; }
+function rng(seed){ let a = seed; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(arr, r){ const a = arr.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function buildOrder(){
+  const r = rng(fnv(S.info.pid + "|" + S.sessionId));
+  const mk = q => ({ rid: q.rid, clips: (C.SHUFFLE_SYSTEMS ? shuffle(q.clips, r) : q.clips).map(c => c.sid) });
+  const prac = M.requests.filter(q => q.practice);
+  const test = M.requests.filter(q => !q.practice);
+  S.practice = prac.map(mk);
+  S.order = (C.SHUFFLE_REQUESTS ? shuffle(test, r) : test).map(mk);
+}
+const reqById = rid => M.requests.find(q => q.rid === rid);
+const clipFile = (rid, sid) => reqById(rid).clips.find(c => c.sid === sid).file;
+const rkey = (phase, rid, sid) => `${phase}|${rid}|${sid}`;
+
+/* ------------------------------------------------------------------ chrome */
+function chrome(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  const nSteps = t().steps.length;
+  $("#stepLabel").textContent = `${S.step + 1}/${nSteps} · ${t().steps[S.step]}`;
+  // bar: setup screens fill the first 15 %, the test pages the rest
+  let frac = Math.min(S.step, 4) / 4 * 0.15;
+  if (S.step === 5 && S.order.length) frac = 0.15 + 0.85 * S.idx / S.order.length;
+  if (S.step === 6) frac = 1;
+  $("#bar").style.width = (frac * 100).toFixed(1) + "%";
+  $("#foot").innerHTML = `${esc(C.AFFILIATION)} · ${t().contact}: <a href="mailto:${esc(C.CONTACT_EMAIL)}">${esc(C.CONTACT_EMAIL)}</a>`;
+}
+function go(step){ S.step = step; save(); render(); window.scrollTo({top: 0}); }
+
+/* ------------------------------------------------------------------ screens */
+function render(){
+  chrome();
+  const app = $("#app");
+  [viewIntro, viewInfo, viewGuide, viewCalib, viewTrial, viewTrial, viewDone][S.step](app);
+}
+
+function counts(){
+  const test = M.requests.filter(q => !q.practice);
+  const clips = test.reduce((n, q) => n + q.clips.length, 0);
+  const prac = M.requests.filter(q => q.practice).reduce((n, q) => n + q.clips.length, 0);
+  // listening ≈ duration × 1.5 plays, plus ~8 s per clip to rate, plus ~3 min for setup
+  const min = Math.round(((clips + prac) * ((M.duration_s || 5) * 1.5 + 8)) / 60 + 3);
+  return { reqs: test.length, clips, min };
+}
+
+function viewIntro(app){
+  const k = counts();
+  app.innerHTML = `
+    <span class="kicker"><i></i><b>${t().kicker}</b></span>
+    <h1>${t().title}</h1>
+    <p class="lede" style="margin-top:16px">${t().intro}</p>
+    <div class="facts">
+      <div class="fact"><b>${k.reqs}</b><span>${t().fRequests}</span></div>
+      <div class="fact"><b>${k.clips}</b><span>${t().fClips}</span></div>
+      <div class="fact"><b>≈ ${k.min} ${t().fMin}</b><span>${t().fTime}</span></div>
+    </div>
+    <div class="card"><h3>${t().reqTitle}</h3><ul class="clean">${t().reqs.map(x => `<li>${x}</li>`).join("")}</ul></div>
+    <div class="card"><h3>${t().consentTitle}</h3><p class="hint" style="margin:0">${t().consent}</p>
+      <label class="chk"><input type="checkbox" id="agree"> <span>${t().agree}</span></label></div>
+    <div class="actions"><button class="btn" id="go" disabled>${t().start} →</button></div>`;
+  $("#agree").onchange = e => { $("#go").disabled = !e.target.checked; };
+  $("#go").onclick = () => go(1);
+}
+
+function viewInfo(app){
+  const i = S.info;
+  // option values are always the English strings, so the CSV is language-independent
+  const opt = (k, v) => t()[k].map((x, n) => { const val = n ? T.en[k][n] : "";
+    return `<option value="${esc(val)}" ${n && v === val ? "selected" : ""}>${esc(x)}</option>`; }).join("");
+  app.innerHTML = `
+    <span class="eyebrow">Step 2</span><h2>${t().infoTitle}</h2>
+    <div class="card">
+      <label class="f" for="pid">${t().pid}<small>${t().pidHint}</small></label>
+      <input type="text" id="pid" maxlength="40" autocomplete="off" value="${esc(i.pid || "")}">
+      <label class="f" for="age">${t().age}</label><select id="age">${opt("ages", i.age)}</select>
+      <label class="f" for="exp">${t().exp}</label><select id="exp">${opt("exps", i.exp)}</select>
+      <label class="f" for="dev">${t().dev}</label><select id="dev">${opt("devs", i.dev)}</select>
+      <p class="warn" id="spk" hidden>${t().speakerWarn}</p>
+      <label class="chk"><input type="checkbox" id="quiet" ${i.quiet ? "checked" : ""}> <span>${t().quiet}</span></label>
+    </div>
+    <div class="actions"><button class="btn ghost" id="back">← ${t().prev}</button><button class="btn" id="go" disabled>${t().next} →</button></div>`;
+  const check = () => {
+    const ok = $("#pid").value.trim().length >= 2 && $("#age").value && $("#exp").value && $("#dev").value && $("#quiet").checked;
+    $("#go").disabled = !ok;
+    $("#spk").hidden = $("#dev").value !== "Speakers";
+  };
+  ["pid","age","exp","dev","quiet"].forEach(id => { $("#" + id).oninput = check; $("#" + id).onchange = check; });
+  check();
+  $("#back").onclick = () => go(0);
+  $("#go").onclick = () => {
+    const pid = $("#pid").value.trim();
+    const info = { pid, age: $("#age").value, exp: $("#exp").value, dev: $("#dev").value, quiet: true };
+    // Same code, unfinished session in this browser → continue it with its original randomization.
+    const prev = load(pid);
+    if (prev && !prev.submitted && prev.order && prev.order.length && prev.sessionId !== S.sessionId){
+      S = prev; S.info = info;
+      const n = S.idx;
+      alert(t().resume(n));
+      go(Math.max(2, Math.min(S.step, 5)));
+      return;
+    }
+    if (S.info.pid !== pid || !S.order.length){ S.info = info; buildOrder(); } else S.info = info;
+    go(2);
+  };
+}
+
+function scaleTable(a){
+  return `<table class="scale"><thead><tr><th>${t().score}</th><th>${t().meaning}</th></tr></thead><tbody>${
+    ax(a).labels.slice().reverse().map(l => { const [n, ...rest] = l.split(" · "); return `<tr><td>${esc(n)}</td><td>${esc(rest.join(" · "))}</td></tr>`; }).join("")}</tbody></table>`;
+}
+function viewGuide(app){
+  app.innerHTML = `
+    <span class="eyebrow">Step 3</span><h2>${t().guideTitle}</h2>
+    <p class="lede">${t().guideLede}</p>
+    ${C.AXES.map(a => `<div class="card"><h3>${esc(ax(a).name)}</h3><p class="hint" style="margin:0 0 4px">${esc(ax(a).q)}</p>${scaleTable(a)}</div>`).join("")}
+    <div class="card"><ul class="clean">${t().rules.map(x => `<li>${x}</li>`).join("")}</ul></div>
+    <div class="actions"><button class="btn ghost" id="back">← ${t().prev}</button><button class="btn" id="go">${t().next} →</button></div>`;
+  $("#back").onclick = () => go(1);
+  $("#go").onclick = () => go(3);
+}
+
+function viewCalib(app){
+  const f = M.calibration || (M.requests[0] && M.requests[0].clips[0].file);
+  app.innerHTML = `
+    <span class="eyebrow">Step 4</span><h2>${t().calibTitle}</h2>
+    <p class="lede">${t().calibLede}</p>
+    <div class="card"><audio controls loop preload="auto" src="${esc(f)}"></audio>
+      <label class="chk"><input type="checkbox" id="ok"> <span>${t().calibOk}</span></label></div>
+    <div class="actions"><button class="btn ghost" id="back">← ${t().prev}</button><button class="btn" id="go" disabled>${t().next} →</button></div>`;
+  $("#ok").onchange = e => { $("#go").disabled = !e.target.checked; };
+  $("#back").onclick = () => go(2);
+  $("#go").onclick = () => { $("audio").pause(); go(S.practice.length && S.pidx < S.practice.length ? 4 : 5); };
+}
+
+/* ---- one page: one request, all of its clips ---- */
+function viewTrial(app){
+  const isPrac = S.step === 4;
+  const list = isPrac ? S.practice : S.order;
+  const i = isPrac ? S.pidx : S.idx;
+  if (!list.length){ go(isPrac ? 5 : 6); return; }
+  const tr = list[i], q = reqById(tr.rid), phase = isPrac ? "practice" : "test";
+  const pageStart = performance.now();
+  const head = isPrac ? `<span class="eyebrow">${t().practice(i + 1, list.length)}</span><h2>${t().practiceTitle}</h2><p class="lede">${t().practiceLede}</p>`
+                      : `<span class="eyebrow">${t().trial(i + 1, list.length)}</span>`;
+  app.innerHTML = `${head}
+    <div class="req"><span class="eyebrow">${t().request}</span><p>${esc(q.text)}</p></div>
+    <div class="remind"><div>${t().remindOVL}</div><div>${t().remindREL}</div></div>
+    <div id="clips">${tr.clips.map((sid, n) => {
+      const R = S.ratings[rkey(phase, tr.rid, sid)] || {};
+      return `<div class="clip" data-sid="${esc(sid)}">
+        <div class="clip-h"><span class="lab">${t().sample} ${LETTERS[n]}</span>
+          <audio controls preload="auto" controlsList="nodownload noplaybackrate" src="${esc(clipFile(tr.rid, sid))}"></audio>
+          <span class="st ${R.full ? "ok" : ""}">${R.full ? "✓ " + t().played : t().notPlayed}</span></div>
+        ${C.AXES.map(a => `<div class="axis"><span class="an">${esc(a.key)}</span>
+          <div class="seg ${R.full || !C.REQUIRE_FULL_PLAY ? "" : "locked"}" data-axis="${a.key}">${ax(a).labels.map((l, v) =>
+            `<label class="${R[a.key] === v + 1 ? "on" : ""}" title="${esc(ax(a).name)}"><input type="radio" name="${esc(sid)}-${a.key}" value="${v + 1}" ${R[a.key] === v + 1 ? "checked" : ""}>${esc(l)}</label>`).join("")}</div></div>`).join("")}
+      </div>`; }).join("")}</div>
+    <p class="hint" id="need">${t().needAll}</p>
+    <div class="actions">
+      <button class="btn ghost" id="back" ${(!isPrac && i === 0) ? "" : ""}>← ${t().prev}</button>
+      <button class="btn" id="go" disabled>${(!isPrac && i === list.length - 1) ? t().finish : t().next} →</button>
+    </div>`;
+
+  const audios = [...app.querySelectorAll("audio")];
+  const complete = () => tr.clips.every(sid => { const R = S.ratings[rkey(phase, tr.rid, sid)]; return R && R.full && C.AXES.every(a => R[a.key]); });
+  const refresh = () => { const ok = complete(); $("#go").disabled = !ok; $("#need").style.visibility = ok ? "hidden" : "visible"; };
+
+  app.querySelectorAll(".clip").forEach(card => {
+    const sid = card.dataset.sid, key = rkey(phase, tr.rid, sid);
+    const R = S.ratings[key] = Object.assign({ plays: 0, listened: 0, full: false }, S.ratings[key] || {});
+    const au = $("audio", card), st = $(".st", card);
+    let last = null;
+    au.addEventListener("play", () => {
+      audios.forEach(o => { if (o !== au) o.pause(); });
+      app.querySelectorAll(".clip").forEach(c => c.classList.toggle("active", c === card));
+      R.plays++; last = au.currentTime; if (!R.full) st.textContent = t().playing; save();
+    });
+    au.addEventListener("seeking", () => { last = null; });
+    au.addEventListener("timeupdate", () => {
+      // count only real playback time, so seeking to the end does not unlock the ratings
+      if (last !== null){ const d = au.currentTime - last; if (d > 0 && d < 1.0) R.listened += d; }
+      last = au.currentTime;
+    });
+    const unlock = () => {
+      const dur = isFinite(au.duration) ? au.duration : (M.duration_s || 5);
+      if (!R.full && R.listened >= 0.9 * dur){
+        R.full = true; st.textContent = "✓ " + t().played; st.classList.add("ok");
+        card.querySelectorAll(".seg").forEach(s => s.classList.remove("locked")); save(); refresh();
+      }
+    };
+    au.addEventListener("ended", () => { card.classList.remove("active"); unlock(); if (!R.full) st.textContent = t().notPlayed; });
+    au.addEventListener("pause", unlock);
+    card.querySelectorAll(".seg").forEach(seg => {
+      seg.addEventListener("click", e => {
+        const lab = e.target.closest("label"); if (!lab) return;
+        e.preventDefault();
+        if (C.REQUIRE_FULL_PLAY && !R.full) return;
+        const inp = $("input", lab); inp.checked = true;
+        R[seg.dataset.axis] = +inp.value;
+        seg.querySelectorAll("label").forEach(l => l.classList.toggle("on", l === lab));
+        save(); refresh();
+      });
+    });
+  });
+  refresh();
+
+  const leave = dir => {
+    audios.forEach(a => a.pause());
+    const sec = (performance.now() - pageStart) / 1000;
+    tr.clips.forEach(sid => { const R = S.ratings[rkey(phase, tr.rid, sid)]; R.pageSec = (R.pageSec || 0) + sec; R.pos = LETTERS[tr.clips.indexOf(sid)]; });
+    if (isPrac){
+      if (dir > 0){ if (S.pidx < list.length - 1){ S.pidx++; go(4); } else { S.pidx = list.length; alert(t().practiceDone); go(5); } }
+      else { if (S.pidx > 0){ S.pidx--; go(4); } else go(3); }
+    } else {
+      if (dir > 0){ if (S.idx < list.length - 1){ S.idx++; go(5); } else go(6); }
+      else { if (S.idx > 0){ S.idx--; go(5); } else go(S.practice.length ? (S.pidx = S.practice.length - 1, 4) : 3); }
+    }
+  };
+  $("#go").onclick = () => leave(+1);
+  $("#back").onclick = () => leave(-1);
+}
+
+/* ------------------------------------------------------------------ results */
+const COLS = ["test_id","session_id","participant","lang","age","expertise","device","phase","page","rid","comp_type","sid","position",
+              ...C.AXES.map(a => a.key),"plays","listened_s","page_s","started_at","finished_at"];
+function rows(){
+  const out = [], fin = S.finishedAt || new Date().toISOString();
+  const add = (phase, list) => list.forEach((tr, n) => tr.clips.forEach(sid => {
+    const R = S.ratings[rkey(phase, tr.rid, sid)] || {}, q = reqById(tr.rid);
+    out.push([C.TEST_ID, S.sessionId, S.info.pid, lang, S.info.age, S.info.exp, S.info.dev, phase, n + 1, tr.rid, q.type || "", sid, R.pos || "",
+              ...C.AXES.map(a => R[a.key] ?? ""), R.plays || 0, (R.listened || 0).toFixed(2), (R.pageSec || 0).toFixed(1), S.startedAt, fin]);
+  }));
+  add("practice", S.practice); add("test", S.order);
+  return out;
+}
+function csv(){
+  const q = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  return "﻿" + [COLS, ...rows()].map(r => r.map(q).join(",")).join("\n");
+}
+function download(){
+  const blob = new Blob([csv()], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `mos_${C.TEST_ID}_${S.info.pid.replace(/[^\w-]+/g, "_")}_${S.sessionId.slice(0, 8)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+async function send(statusEl){
+  if (!C.APPS_SCRIPT_URL){ statusEl.textContent = t().noServer; return; }
+  statusEl.textContent = t().sending;
+  const body = JSON.stringify({ test_id: C.TEST_ID, columns: COLS, rows: rows() });
+  try {
+    // text/plain keeps this a CORS "simple request", so Apps Script needs no preflight handler
+    const r = await fetch(C.APPS_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
+    const j = await r.json();
+    if (j.ok){ S.submitted = true; save(); statusEl.textContent = t().sent + ` (${j.n} rows)`; return; }
+    throw new Error(j.error || "server");
+  } catch (e) {
+    try {
+      await fetch(C.APPS_SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
+      S.submitted = true; save(); statusEl.textContent = t().sentOpaque;
+    } catch (e2) { statusEl.innerHTML = `<span class="warn">${t().sendFail}</span>`; }
+  }
+}
+function viewDone(app){
+  S.finishedAt = S.finishedAt || new Date().toISOString(); save();
+  app.innerHTML = `
+    <span class="kicker"><i></i><b>${t().kicker}</b></span>
+    <h1>${t().doneTitle}</h1>
+    <div class="card" style="margin-top:22px"><p id="status" style="margin:0"></p></div>
+    <div class="actions"><button class="btn" id="dl">${t().dl}</button>${C.APPS_SCRIPT_URL ? `<button class="btn ghost" id="re">${t().resend}</button>` : ""}</div>`;
+  $("#dl").onclick = download;
+  if ($("#re")) $("#re").onclick = () => send($("#status"));
+  if (!S.submitted) send($("#status")); else $("#status").textContent = t().sent;
+}
+
+/* ------------------------------------------------------------------ boot */
+document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { lang = b.dataset.lang; localStorage.setItem("mos:lang", lang); render(); });
+fetch(C.MANIFEST_URL, { cache: "no-store" }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(m => {
+  M = m;
+  if (!M.requests || !M.requests.filter(q => !q.practice).length) throw 0;
+  S = newSession();
+  render();
+}).catch(() => { S = newSession(); chrome(); $("#app").innerHTML = `<h2>${t().noStim}</h2>`; });
+})();
+</script>
+</body>
+</html>
