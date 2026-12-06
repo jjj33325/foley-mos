@@ -4,7 +4,7 @@
 window.MOS_CONFIG = {
   // Google Apps Script web-app URL (apps_script/Code.gs 배포 후 받은 /exec 주소).
   // 비워 두면 서버 전송 없이 CSV 다운로드만 제공합니다.
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxTymIXKC-4GT00MaR2FoTQPoyRCByEz5tGbJkhBryJuZWxHQ1xJirpkk6i1Zt2_J3Jvw/exec",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyHBWECzKfUdbjEoaoGA9Clmlo9q22JlzPYtgZdEiUV1D1UeevMwWcqD4G2ITw6easdWg/exec",
 
   // Test identifier written into every result row (bump when audio or sentences change).
   // Must also be listed in ALLOWED_TEST_IDS in apps_script/Code.gs.
