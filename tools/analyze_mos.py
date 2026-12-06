@@ -8,17 +8,23 @@ Input: CSVs downloaded from the page or exported from the Google Sheet (same col
 
 Steps
   1. keep phase == test; deduplicate resubmissions (last row per session, rid, sid)
-  2. drop incomplete sessions (fewer rated clips than the manifest's test set)
+  2. drop incomplete sessions (fewer rated clips than items x systems)
   3. optional screening: --min-ref X drops listeners whose mean REL on --ref-system is below X
-  4. per system: N ratings, listeners, mean ± SD, 95 % CI by cluster bootstrap over listeners
-  5. per composition type: mean
-  6. target vs every other system: two-sided Wilcoxon signed-rank on ratings paired by (listener, request),
+  4. Table 9: per Eval group x system x axis, mean ± 95 % CI (t-interval over ratings) + LaTeX rows
+     (same rule as the Google Sheet "Table9" tab, so the two can be cross-checked)
+  5. per system: N ratings, listeners, mean ± SD, 95 % CI by cluster bootstrap over listeners
+  6. per composition type: mean
+  7. target vs every other system: two-sided Wilcoxon signed-rank on ratings paired by (listener, request),
      Holm-corrected within each axis
 """
 import argparse, sys
+from decimal import Decimal, ROUND_HALF_UP
 import numpy as np
 import pandas as pd
-from scipy.stats import wilcoxon
+from scipy.stats import wilcoxon, t as tdist
+
+TABLE = [("Original", "Ground truth"), ("AudioLDM2", "AudioLDM 2"), ("MMAudio", "MMAudio"),
+         ("MeanAudio", "MeanAudio, in-domain"), ("TangoFlux", "TangoFlux, in-domain"), ("SB-CFM", "SB-CFM (ours)")]
 
 
 def holm(p):
@@ -75,6 +81,25 @@ def main():
         print(f"screening: {len(bad)} listener(s) with mean REL({a.ref_system}) < {a.min_ref} removed")
     L = df.session_id.nunique()
     print(f"listeners analysed: {L}\n")
+
+    if "eval_group" in df:
+        def cell(g, s, x):
+            v = df[(df.eval_group == g) & (df.system == s)][x].to_numpy(float)
+            if len(v) < 2:
+                return None
+            return v.mean(), tdist.ppf(0.975, len(v) - 1) * v.std(ddof=1) / np.sqrt(len(v)), len(v)
+        # round half up (3.625 -> 3.63), the same as JavaScript toFixed in the Sheet's Table9 tab
+        r2 = lambda v: str(Decimal(repr(float(v))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+        groups = ["Eval1", "Eval2"]
+        print("## Table 9 (mean ± 95% CI, t-interval over ratings)")
+        print(f"{'System':<22}" + "".join(f"{g + ' ' + x:>16}" for g in groups for x in axes))
+        tex = []
+        for s, name in TABLE:
+            cs = [cell(g, s, x) for g in groups for x in axes]
+            print(f"{name:<22}" + "".join(f"{(f'{r2(c[0])} ± {r2(c[1])}' if c else '–'):>16}" for c in cs))
+            tex.append(name + " & " + " & ".join(f"{r2(c[0])} $\\pm$ {r2(c[1])}" if c else "--" for c in cs) + " \\\\")
+        n = {g: int(df[df.eval_group == g].groupby("system").size().max()) for g in groups}
+        print(f"N ratings per cell: {n}\n\nLaTeX rows:\n" + "\n".join(tex) + "\n")
 
     rows = []
     for s, g in df.groupby("system"):

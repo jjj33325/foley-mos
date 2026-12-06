@@ -86,7 +86,8 @@
   /* ---------- trial ---------- */
   .req{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--violet);border-radius:8px;padding:18px 22px;margin:8px 0 22px}
   .req .eyebrow{color:var(--violet-lo)}
-  .req p{font-family:"Outfit","Pretendard",sans-serif;font-size:1.28rem;font-weight:500;line-height:1.45;margin:0;color:var(--ink)}
+  .req p{font-family:"Pretendard","Outfit",sans-serif;font-size:1.22rem;font-weight:500;line-height:1.5;margin:0;color:var(--ink)}
+  .req p.en{font-family:"Plus Jakarta Sans",sans-serif;font-size:.88rem;font-weight:400;color:var(--dim);margin-top:6px;line-height:1.5}
   .clip{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:14px 18px;margin-bottom:12px;transition:border-color .2s,box-shadow .2s}
   .clip.done{border-color:var(--rule)}
   .clip.active{border-color:var(--violet-lo);box-shadow:0 0 0 3px var(--violet-wash)}
@@ -175,7 +176,7 @@ const T = {
     resumeGo: "이어서 하기", resumeNew: "새로 시작",
     guideTitle: "평가 기준",
     guideLede: "각 소리에 두 가지 점수를 매깁니다. 두 점수는 서로 독립적입니다. 깨끗하지만 요청과 다른 소리는 OVL은 높고 REL은 낮게 평가하세요.",
-    rules: ["각 소리는 <b>끝까지 한 번 재생해야</b> 점수 버튼이 활성화됩니다. 몇 번이든 다시 들어도 됩니다.","소리는 A–F 라벨로만 표시되며, 어떤 소리가 어떤 시스템의 출력인지는 공개되지 않습니다.","한 문항 안의 소리끼리 비교해도 되지만, 점수는 각 소리의 <b>절대적인</b> 수준에 맞춰 주세요.","요청 문장은 영어입니다. 요청된 소리가 모두 들리는지, 사건의 순서·겹침·반복 횟수가 문장과 맞는지를 기준으로 판단하세요."],
+    rules: ["각 소리는 <b>끝까지 한 번 재생해야</b> 점수 버튼이 활성화됩니다. 몇 번이든 다시 들어도 됩니다.","소리는 A–F 라벨로만 표시되며, 어떤 소리가 어떤 시스템의 출력인지는 공개되지 않습니다.","한 문항 안의 소리끼리 비교해도 되지만, 점수는 각 소리의 <b>절대적인</b> 수준에 맞춰 주세요.","요청 문장은 국문(위)과 영문(아래)으로 제시됩니다. 두 문장은 같은 장면을 설명합니다. 요청된 소리가 모두 들리는지, 사건의 순서·겹침·반복 횟수가 문장과 맞는지를 기준으로 판단하세요."],
     score: "점수", meaning: "의미",
     calibTitle: "볼륨 조정",
     calibLede: "아래 소리를 재생하면서 <b>편안하게 들리는 크기</b>로 볼륨을 맞추세요. 평가가 끝날 때까지 볼륨을 바꾸지 마세요. 모든 평가 음원은 같은 라우드니스로 정규화되어 있습니다.",
@@ -183,7 +184,7 @@ const T = {
     practiceTitle: "연습 문항",
     practiceLede: "본 평가와 같은 형식의 연습입니다. 연습 점수는 분석에 사용되지 않습니다.",
     trial: (i, n) => `문항 ${i} / ${n}`, practice: (i, n) => `연습 ${i} / ${n}`,
-    request: "요청 문장 (Text request)",
+    request: "요청 문장",
     sample: "소리", notPlayed: "재생 전", playing: "재생 중", played: "청취 완료",
     needAll: "모든 소리를 끝까지 듣고 두 항목 모두 평가해야 다음으로 넘어갈 수 있습니다.",
     practiceDone: "연습이 끝났습니다. 이제 본 평가를 시작합니다.",
@@ -223,7 +224,7 @@ const T = {
     resumeGo: "Resume", resumeNew: "Start over",
     guideTitle: "Rating guidelines",
     guideLede: "Each sound gets two independent scores. A clean sound that does not match the request should get a high OVL and a low REL.",
-    rules: ["The rating buttons unlock after a sound has been <b>played to the end once</b>. You may replay as often as you like.","Sounds are shown only as A–F; which system produced which sound is not revealed.","You may compare sounds on a page, but rate each on its <b>absolute</b> level.","Judge relevance by whether every requested sound is present and whether the order, overlap, and number of repetitions match the text."],
+    rules: ["The rating buttons unlock after a sound has been <b>played to the end once</b>. You may replay as often as you like.","Sounds are shown only as A–F; which system produced which sound is not revealed.","You may compare sounds on a page, but rate each on its <b>absolute</b> level.","Each request is given in Korean (top) and English (below); both describe the same scene. Judge relevance by whether every requested sound is present and whether the order, overlap, and number of repetitions match the text."],
     score: "Score", meaning: "Meaning",
     calibTitle: "Set your volume",
     calibLede: "Play the sound below and set the volume to a <b>comfortable level</b>. Keep it unchanged until the end. All test sounds are normalized to the same loudness.",
@@ -419,7 +420,7 @@ function viewTrial(app){
   const head = isPrac ? `<span class="eyebrow">${t().practice(i + 1, list.length)}</span><h2>${t().practiceTitle}</h2><p class="lede">${t().practiceLede}</p>`
                       : `<span class="eyebrow">${t().trial(i + 1, list.length)}</span>`;
   app.innerHTML = `${head}
-    <div class="req"><span class="eyebrow">${t().request}</span><p>${esc(q.text)}</p></div>
+    <div class="req"><span class="eyebrow">${t().request}</span><p>${esc(q.ko)}</p>${q.en ? `<p class="en" lang="en">${esc(q.en)}</p>` : ""}</div>
     <div class="remind"><div>${t().remindOVL}</div><div>${t().remindREL}</div></div>
     <div id="clips">${tr.clips.map((sid, n) => {
       const R = S.ratings[rkey(phase, tr.rid, sid)] || {};
@@ -499,13 +500,13 @@ function viewTrial(app){
 }
 
 /* ------------------------------------------------------------------ results */
-const COLS = ["test_id","session_id","participant","lang","expertise","device","phase","page","rid","comp_type","sid","position",
+const COLS = ["test_id","session_id","participant","lang","expertise","device","phase","page","rid","comp_type","eval_group","sid","position",
               ...C.AXES.map(a => a.key),"plays","listened_s","page_s","started_at","finished_at"];
 function rows(){
   const out = [], fin = S.finishedAt || new Date().toISOString();
   const add = (phase, list) => list.forEach((tr, n) => tr.clips.forEach(sid => {
     const R = S.ratings[rkey(phase, tr.rid, sid)] || {}, q = reqById(tr.rid);
-    out.push([C.TEST_ID, S.sessionId, S.info.pid, lang, S.info.exp, S.info.dev, phase, n + 1, tr.rid, q.type || "", sid, R.pos || "",
+    out.push([C.TEST_ID, S.sessionId, S.info.pid, lang, S.info.exp, S.info.dev, phase, n + 1, tr.rid, q.type || "", q.group || "", sid, R.pos || "",
               ...C.AXES.map(a => R[a.key] ?? ""), R.plays || 0, (R.listened || 0).toFixed(2), (R.pageSec || 0).toFixed(1), S.startedAt, fin]);
   }));
   add("practice", S.practice); add("test", S.order);
@@ -557,11 +558,11 @@ document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { lang 
 const audioPath = (sys, id) => `${C.AUDIO_DIR}/${encodeURIComponent(sys)}/${encodeURIComponent(sys + "_" + id + C.AUDIO_EXT)}`;
 M = {
   calibration: audioPath(C.CALIBRATION.system, C.CALIBRATION.item),
-  requests: C.ITEMS.map(it => ({ rid: it.id, type: it.id.replace(/^\d+_/, ""), text: it.text, practice: !!it.practice,
+  requests: C.ITEMS.map(it => ({ rid: it.id, type: it.id.replace(/^\d+_/, ""), group: it.group || "", ko: it.ko, en: it.en, practice: !!it.practice,
                                  clips: C.SYSTEMS.map(sys => ({ sid: sys, file: audioPath(sys, it.id) })) }))
 };
 S = newSession();
-const empty = C.ITEMS.filter(it => !String(it.text || "").trim()).map(it => it.id);
+const empty = C.ITEMS.filter(it => !String(it.ko || "").trim()).map(it => it.id);
 if (empty.length){
   console.error("config.js: empty text for", empty);
   chrome(); $("#app").innerHTML = `<h2>${t().noStim}</h2>`;

@@ -32,10 +32,10 @@ const esc = x => String(x).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 let ok = 0, bad = 0, total = C.ITEMS.length * C.SYSTEMS.length;
 const t = document.getElementById("t");
 t.innerHTML = `<tr><th>item / text</th>${C.SYSTEMS.map((s, i) => `<th>${LET[i]} · ${esc(s)}</th>`).join("")}</tr>` +
-  C.ITEMS.map(it => `<tr><td class="txt"><code>${esc(it.id)}</code><br>${it.text ? esc(it.text) : '<span class="empty">문장 비어 있음</span>'}</td>${
+  C.ITEMS.map(it => `<tr><td class="txt"><code>${esc(it.id)} · ${esc(it.group || "?")}</code><br>${it.ko ? esc(it.ko) : '<span class="empty">국문 비어 있음</span>'}<br><small style="color:#6A6A75">${esc(it.en || "")}</small></td>${
     C.SYSTEMS.map(s => `<td><audio controls preload="metadata" src="${path(s, it.id)}"></audio><div class="st">${esc(decodeURIComponent(path(s, it.id)))}</div></td>`).join("")}</tr>`).join("");
 const upd = () => { document.getElementById("sum").innerHTML =
-  `파일 ${ok + bad}/${total} 확인 · <span class="ok">정상 ${ok}</span> · <span class="bad">없음/오류 ${bad}</span> · 빈 문장 ${C.ITEMS.filter(i => !i.text).length}`; };
+  `파일 ${ok + bad}/${total} 확인 · <span class="ok">정상 ${ok}</span> · <span class="bad">없음/오류 ${bad}</span> · 빈 문장 ${C.ITEMS.filter(i => !i.ko).length}`; };
 document.querySelectorAll("audio").forEach(a => {
   const st = a.nextElementSibling;
   a.addEventListener("loadedmetadata", () => { ok++; st.innerHTML += `<br><span class="ok">✓ ${a.duration.toFixed(2)} s</span>`; upd(); });

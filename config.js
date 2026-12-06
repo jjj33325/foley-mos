@@ -8,7 +8,7 @@ window.MOS_CONFIG = {
 
   // Test identifier written into every result row (bump when audio or sentences change).
   // Must also be listed in ALLOWED_TEST_IDS in apps_script/Code.gs.
-  TEST_ID: "foley-tta-mos-v2",
+  TEST_ID: "foley-tta-mos-v3",
 
   // ---- audio files ---------------------------------------------------------
   // Path of every clip:  audio/<SYSTEM>/<SYSTEM>_<ITEM id><AUDIO_EXT>
@@ -20,22 +20,39 @@ window.MOS_CONFIG = {
   // Listeners only see "Sound A … F"; these names are never shown on the test page.
   SYSTEMS: ["Original", "AudioLDM2", "MMAudio", "MeanAudio", "TangoFlux", "SB-CFM"],
 
-  // One page per item, shown in this order.  Put the text prompt in "text".
+  // One page per item, shown in this order.
+  //   ko    : main sentence shown to listeners (large)
+  //   en    : the prompt actually given to the models (shown small underneath)
+  //   group : column group of Table 9 — "Eval1" (single type) or "Eval2" (combined)
   ITEMS: [
-    { id: "1_sequence",          text: "" },
-    { id: "2_overlap",           text: "" },
-    { id: "3_repetition",        text: "" },
-    { id: "4_seq_overlap",       text: "" },
-    { id: "5_seq_rep",           text: "" },
-    { id: "6_overlap_rep",       text: "" },
-    { id: "7_seq_overlap_rep",   text: "" }
+    { id: "1_sequence", group: "Eval1",
+      ko: "열쇠 꾸러미를 든 누군가가 열쇠를 짤랑이며 잠긴 문을 열고 들어와, 실내등 스위치를 한 번 켠다.",
+      en: "Small keys jingle, then a door is unlocked and opened, then a light switch clicks once." },
+    { id: "2_overlap", group: "Eval1",
+      ko: "조용한 사무실. 가까운 곳에서 마우스를 딸깍이는 소리가 들리고, 동시에 먼 곳에서 키보드를 빠르게 치는 소리가 작게 이어진다.",
+      en: "Fast keyboard typing continues quietly in the background, while a computer mouse clicks up close." },
+    { id: "3_repetition", group: "Eval1",
+      ko: "누군가 문 앞에 서서 나무로 된 문을 일정한 간격으로 세 번 노크한다.",
+      en: "Someone knocks on a door three times." },
+    { id: "4_seq_overlap", group: "Eval2",
+      ko: "누군가 빠르게 뛰다가 무언가에 쿵 부딪힌다. 부딪힘과 거의 동시에 유리잔이 바닥에 떨어져 깨진다.",
+      en: "Fast running footsteps, then a loud thud as a glass shatters at the same moment." },
+    { id: "5_seq_rep", group: "Eval2",
+      ko: "여자가 재채기를 두 번 한 뒤, 입고 있는 옷의 지퍼를 빠르게 올린다.",
+      en: "A woman sneezes twice, then a zipper is zipped up quickly." },
+    { id: "6_overlap_rep", group: "Eval2",
+      ko: "수도꼭지에서 물이 잔잔하게 계속 흐르는 동안, 숟가락으로 유리컵을 톡톡톡 세 번 일정하게 두드린다.",
+      en: "Water runs from a faucet in the background, while someone taps a cup with a spoon three times." },
+    { id: "7_seq_overlap_rep", group: "Eval2",
+      ko: "남자가 걸어가는 발소리가 계속 이어지는 가운데, 우산을 펼치고, 이어서 동전을 두 번 짤랑 흔든다.",
+      en: "Footsteps continue in the background; over them, an umbrella is opened, then coins jingle twice." }
   ],
 
   // Volume-calibration clip shown before the test.
   CALIBRATION: { system: "Original", item: "1_sequence" },
 
   // Used only for the "estimated time" shown on the intro page.
-  CLIP_SECONDS: 10,
+  CLIP_SECONDS: 5,
 
   // false = fixed order above (requested).  true = randomize per listener.
   SHUFFLE_REQUESTS: false,
