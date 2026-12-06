@@ -1,7 +1,4 @@
-# system mapping + salt: publishing this un-blinds the test
-private/
-# raw system outputs (names reveal the systems)
-raw/
+raw_audio/
 results/
 mos_summary.csv
 __pycache__/

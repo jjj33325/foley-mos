@@ -156,7 +156,7 @@ const T = {
     steps: ["소개","참가자 정보","평가 기준","볼륨 조정","연습","본 평가","완료"],
     kicker: "청취 평가 · MOS",
     title: 'Foley 효과음 생성 <span class="hl">청취 평가</span>',
-    intro: "텍스트 요청 문장으로부터 생성된 Foley 효과음(발소리, 문 닫히는 소리, 유리 깨지는 소리 등)을 듣고, 각 소리의 <b>전반적 품질</b>과 <b>요청 문장과의 일치도</b>를 1–5점으로 평가하는 실험입니다. 한 문항에는 같은 요청에 대한 여러 소리가 무작위 순서로 제시되며, 어떤 소리가 어떤 시스템의 출력인지는 공개되지 않습니다.",
+    intro: "텍스트 요청 문장으로부터 생성된 Foley 효과음(발소리, 문 닫히는 소리, 유리 깨지는 소리 등)을 듣고, 각 소리의 <b>전반적 품질</b>과 <b>요청 문장과의 일치도</b>를 1–5점으로 평가하는 실험입니다. 한 문항에는 같은 요청에 대한 여러 소리가 A–F로 제시되며, 어떤 소리가 어떤 시스템의 출력인지는 공개되지 않습니다.",
     fRequests: "평가 문항", fClips: "평가할 소리", fTime: "예상 소요 시간", fMin: "분",
     reqTitle: "참여 조건",
     reqs: ["<b>헤드폰 착용</b>(밀폐형 권장). 노트북·휴대폰 스피커는 사용하지 마세요.","<b>조용한 환경</b>에서 한 번에 끝까지 진행해 주세요. 중간에 창을 닫아도 같은 브라우저로 다시 열면 이어서 할 수 있습니다.","PC의 Chrome·Edge·Firefox·Safari 최신 버전을 권장합니다."],
@@ -175,7 +175,7 @@ const T = {
     resumeGo: "이어서 하기", resumeNew: "새로 시작",
     guideTitle: "평가 기준",
     guideLede: "각 소리에 두 가지 점수를 매깁니다. 두 점수는 서로 독립적입니다. 깨끗하지만 요청과 다른 소리는 OVL은 높고 REL은 낮게 평가하세요.",
-    rules: ["각 소리는 <b>끝까지 한 번 재생해야</b> 점수 버튼이 활성화됩니다. 몇 번이든 다시 들어도 됩니다.","A, B, C… 라벨과 순서는 문항마다 무작위입니다. 라벨로 시스템을 추측하지 마세요.","한 문항 안의 소리끼리 비교해도 되지만, 점수는 각 소리의 <b>절대적인</b> 수준에 맞춰 주세요.","요청 문장은 영어입니다. 문장의 의미(소리 종류, 순서, 반복, 겹침, 속성)를 기준으로 판단하세요."],
+    rules: ["각 소리는 <b>끝까지 한 번 재생해야</b> 점수 버튼이 활성화됩니다. 몇 번이든 다시 들어도 됩니다.","소리는 A–F 라벨로만 표시되며, 어떤 소리가 어떤 시스템의 출력인지는 공개되지 않습니다.","한 문항 안의 소리끼리 비교해도 되지만, 점수는 각 소리의 <b>절대적인</b> 수준에 맞춰 주세요.","요청 문장은 영어입니다. 요청된 소리가 모두 들리는지, 사건의 순서·겹침·반복 횟수가 문장과 맞는지를 기준으로 판단하세요."],
     score: "점수", meaning: "의미",
     calibTitle: "볼륨 조정",
     calibLede: "아래 소리를 재생하면서 <b>편안하게 들리는 크기</b>로 볼륨을 맞추세요. 평가가 끝날 때까지 볼륨을 바꾸지 마세요. 모든 평가 음원은 같은 라우드니스로 정규화되어 있습니다.",
@@ -195,15 +195,16 @@ const T = {
     noServer: "아래 버튼으로 결과 CSV 파일을 내려받아 연구자 이메일로 보내 주세요.",
     dl: "결과 CSV 다운로드", resend: "다시 전송",
     noStim: "평가 음원이 아직 준비되지 않았습니다. 연구자에게 문의해 주세요.",
+    loadFail: "불러오기 실패",
     contact: "문의",
     remindOVL: "<b>OVL</b> · 요청 문장은 무시하고, 소리 자체의 자연스러움과 깨끗함(잡음·왜곡·인공음).",
-    remindREL: "<b>REL</b> · 소리 종류, 사건 순서·겹침·반복 횟수, 세기·크기·밝기·잔향이 요청과 맞는가."
+    remindREL: "<b>REL</b> · 요청된 소리가 모두 있고, 사건의 순서·겹침·반복 횟수가 문장과 맞는가."
   },
   en: {
     steps: ["Intro","Participant","Guidelines","Volume","Practice","Test","Done"],
     kicker: "Listening test · MOS",
     title: 'Foley sound generation <span class="hl">listening test</span>',
-    intro: "You will hear Foley sound effects (footsteps, door slams, breaking glass, …) generated from short text requests, and rate each one on <b>overall quality</b> and <b>relevance to the request</b> on a 1–5 scale. Each page presents several sounds for the same request in random order; which system produced which sound is not revealed.",
+    intro: "You will hear Foley sound effects (footsteps, door slams, breaking glass, …) generated from short text requests, and rate each one on <b>overall quality</b> and <b>relevance to the request</b> on a 1–5 scale. Each page presents several sounds for the same request, labelled A–F; which system produced which sound is not revealed.",
     fRequests: "Requests", fClips: "Sounds to rate", fTime: "Estimated time", fMin: "min",
     reqTitle: "Requirements",
     reqs: ["<b>Wear headphones</b> (closed-back preferred). Do not use laptop or phone speakers.","Work in a <b>quiet room</b> and, if possible, in one sitting. If you close the window, reopening the page in the same browser lets you resume.","A recent desktop Chrome, Edge, Firefox, or Safari is recommended."],
@@ -222,7 +223,7 @@ const T = {
     resumeGo: "Resume", resumeNew: "Start over",
     guideTitle: "Rating guidelines",
     guideLede: "Each sound gets two independent scores. A clean sound that does not match the request should get a high OVL and a low REL.",
-    rules: ["The rating buttons unlock after a sound has been <b>played to the end once</b>. You may replay as often as you like.","Labels A, B, C… and their order are randomized on every page; do not infer the system from the label.","You may compare sounds on a page, but rate each on its <b>absolute</b> level.","Judge relevance by the meaning of the request: sound sources, order, repetition, overlap, and attributes."],
+    rules: ["The rating buttons unlock after a sound has been <b>played to the end once</b>. You may replay as often as you like.","Sounds are shown only as A–F; which system produced which sound is not revealed.","You may compare sounds on a page, but rate each on its <b>absolute</b> level.","Judge relevance by whether every requested sound is present and whether the order, overlap, and number of repetitions match the text."],
     score: "Score", meaning: "Meaning",
     calibTitle: "Set your volume",
     calibLede: "Play the sound below and set the volume to a <b>comfortable level</b>. Keep it unchanged until the end. All test sounds are normalized to the same loudness.",
@@ -242,9 +243,10 @@ const T = {
     noServer: "Please download the CSV below and email it to the researcher.",
     dl: "Download results (CSV)", resend: "Send again",
     noStim: "The test audio is not ready yet. Please contact the researcher.",
+    loadFail: "load failed",
     contact: "Contact",
     remindOVL: "<b>OVL</b> · ignore the request; naturalness and cleanliness of the sound (noise, distortion, artifacts).",
-    remindREL: "<b>REL</b> · do the sources, order / overlap / count of events, and attack, size, brightness, reverberation match the request?"
+    remindREL: "<b>REL</b> · is every requested sound present, and do the order, overlap, and number of repetitions match the text?"
   }
 };
 
@@ -317,7 +319,7 @@ function counts(){
   const clips = test.reduce((n, q) => n + q.clips.length, 0);
   const prac = M.requests.filter(q => q.practice).reduce((n, q) => n + q.clips.length, 0);
   // listening ≈ duration × 1.5 plays, plus ~8 s per clip to rate, plus ~3 min for setup
-  const min = Math.round(((clips + prac) * ((M.duration_s || 5) * 1.5 + 8)) / 60 + 3);
+  const min = Math.round(((clips + prac) * ((C.CLIP_SECONDS || 10) * 1.5 + 8)) / 60 + 3);
   return { reqs: test.length, clips, min };
 }
 
@@ -394,7 +396,7 @@ function viewGuide(app){
 }
 
 function viewCalib(app){
-  const f = M.calibration || (M.requests[0] && M.requests[0].clips[0].file);
+  const f = M.calibration;
   app.innerHTML = `
     <span class="eyebrow">Step 4</span><h2>${t().calibTitle}</h2>
     <p class="lede">${t().calibLede}</p>
@@ -444,6 +446,8 @@ function viewTrial(app){
     const R = S.ratings[key] = Object.assign({ plays: 0, listened: 0, full: false }, S.ratings[key] || {});
     const au = $("audio", card), st = $(".st", card);
     let last = null;
+    au.addEventListener("contextmenu", e => e.preventDefault());
+    au.addEventListener("error", () => { st.textContent = "⚠ " + t().loadFail; st.style.color = "var(--red)"; console.error("missing audio:", au.currentSrc || au.src); });
     au.addEventListener("play", () => {
       audios.forEach(o => { if (o !== au) o.pause(); });
       app.querySelectorAll(".clip").forEach(c => c.classList.toggle("active", c === card));
@@ -456,7 +460,7 @@ function viewTrial(app){
       last = au.currentTime;
     });
     const unlock = () => {
-      const dur = isFinite(au.duration) ? au.duration : (M.duration_s || 5);
+      const dur = isFinite(au.duration) ? au.duration : (C.CLIP_SECONDS || 10);
       if (!R.full && R.listened >= 0.9 * dur){
         R.full = true; st.textContent = "✓ " + t().played; st.classList.add("ok");
         card.querySelectorAll(".seg").forEach(s => s.classList.remove("locked")); save(); refresh();
@@ -549,14 +553,23 @@ function viewDone(app){
 
 /* ------------------------------------------------------------------ boot */
 document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { lang = b.dataset.lang; localStorage.setItem("mos:lang", lang); render(); });
-fetch(C.MANIFEST_URL, { cache: "no-store" }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(m => {
-  M = m;
-  if (!M.requests || !M.requests.filter(q => !q.practice).length) throw 0;
-  S = newSession();
+// Clip path: <AUDIO_DIR>/<system>/<system>_<item id><AUDIO_EXT>  (see config.js)
+const audioPath = (sys, id) => `${C.AUDIO_DIR}/${encodeURIComponent(sys)}/${encodeURIComponent(sys + "_" + id + C.AUDIO_EXT)}`;
+M = {
+  calibration: audioPath(C.CALIBRATION.system, C.CALIBRATION.item),
+  requests: C.ITEMS.map(it => ({ rid: it.id, type: it.id.replace(/^\d+_/, ""), text: it.text, practice: !!it.practice,
+                                 clips: C.SYSTEMS.map(sys => ({ sid: sys, file: audioPath(sys, it.id) })) }))
+};
+S = newSession();
+const empty = C.ITEMS.filter(it => !String(it.text || "").trim()).map(it => it.id);
+if (empty.length){
+  console.error("config.js: empty text for", empty);
+  chrome(); $("#app").innerHTML = `<h2>${t().noStim}</h2>`;
+} else {
   const p = loadCurrent();
   resumable = (p && !p.submitted && p.order && p.order.length) ? p : null;
   render();
-}).catch(() => { S = newSession(); chrome(); $("#app").innerHTML = `<h2>${t().noStim}</h2>`; });
+}
 })();
 </script>
 </body>

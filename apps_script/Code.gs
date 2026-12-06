@@ -11,7 +11,7 @@
  * Each submission appends one row per rated clip to a sheet named after test_id.
  * Resubmissions append again; tools/analyze_mos.py keeps the last row per (session, page, clip).
  */
-const ALLOWED_TEST_IDS = ["foley-tta-mos-v1"];   // keep in sync with TEST_ID in config.js
+const ALLOWED_TEST_IDS = ["foley-tta-mos-v2"];   // keep in sync with TEST_ID in config.js
 const MAX_ROWS = 3000;
 
 function doPost(e) {

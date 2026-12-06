@@ -6,18 +6,43 @@ window.MOS_CONFIG = {
   // 비워 두면 서버 전송 없이 CSV 다운로드만 제공합니다.
   APPS_SCRIPT_URL: "",
 
-  // Manifest written by tools/build_stimuli.py
-  MANIFEST_URL: "stimuli/stimuli.json",
+  // Test identifier written into every result row (bump when audio or sentences change).
+  // Must also be listed in ALLOWED_TEST_IDS in apps_script/Code.gs.
+  TEST_ID: "foley-tta-mos-v2",
 
-  // Test identifier written into every result row (bump when stimuli change).
-  TEST_ID: "foley-tta-mos-v1",
+  // ---- audio files ---------------------------------------------------------
+  // Path of every clip:  audio/<SYSTEM>/<SYSTEM>_<ITEM id><AUDIO_EXT>
+  //   e.g. audio/SB-CFM/SB-CFM_1_sequence.wav
+  AUDIO_DIR: "audio",
+  AUDIO_EXT: ".wav",
 
-  // Rating buttons stay disabled until the clip has been played to the end once.
+  // Folder names under audio/, in the order they appear on every page (top → bottom).
+  // Listeners only see "Sound A … F"; these names are never shown on the test page.
+  SYSTEMS: ["Original", "AudioLDM2", "MMAudio", "MeanAudio", "TangoFlux", "SB-CFM"],
+
+  // One page per item, shown in this order.  Put the text prompt in "text".
+  ITEMS: [
+    { id: "1_sequence",          text: "" },
+    { id: "2_overlap",           text: "" },
+    { id: "3_repetition",        text: "" },
+    { id: "4_seq_overlap",       text: "" },
+    { id: "5_seq_rep",           text: "" },
+    { id: "6_overlap_rep",       text: "" },
+    { id: "7_seq_overlap_rep",   text: "" }
+  ],
+
+  // Volume-calibration clip shown before the test.
+  CALIBRATION: { system: "Original", item: "1_sequence" },
+
+  // Used only for the "estimated time" shown on the intro page.
+  CLIP_SECONDS: 10,
+
+  // false = fixed order above (requested).  true = randomize per listener.
+  SHUFFLE_REQUESTS: false,
+  SHUFFLE_SYSTEMS: false,
+
+  // Rating buttons stay disabled until the clip has actually been played (≥ 90 % of its length).
   REQUIRE_FULL_PLAY: true,
-
-  // Randomize request order and the A/B/C... order of systems inside each request.
-  SHUFFLE_REQUESTS: true,
-  SHUFFLE_SYSTEMS: true,
 
   // Contact shown in the footer.
   CONTACT_EMAIL: "jjj333@chosun.ac.kr",
@@ -34,9 +59,9 @@ window.MOS_CONFIG = {
     },
     {
       key: "REL",
-      ko: { name: "요청 일치도 (REL)", q: "이 소리는 요청 문장과 얼마나 일치합니까? 소리 종류, 사건의 순서·겹침·반복 횟수, 그리고 세기·크기·밝기·잔향 같은 속성을 모두 고려하세요.",
+      ko: { name: "요청 일치도 (REL)", q: "이 소리는 요청 문장과 얼마나 일치합니까? 요청된 소리가 모두 들리는지, 그리고 사건의 순서·겹침·반복 횟수가 문장과 맞는지 판단하세요.",
             labels: ["1 · 전혀 불일치", "2 · 대부분 불일치", "3 · 일부 일치", "4 · 대부분 일치", "5 · 완전히 일치"] },
-      en: { name: "Relevance to text (REL)", q: "How well does this sound match the request? Consider the sound sources, the order / overlap / count of events, and attributes such as attack, size, brightness, and reverberation.",
+      en: { name: "Relevance to text (REL)", q: "How well does this sound match the request? Judge whether every requested sound is present and whether the order, overlap, and number of repetitions match the text.",
             labels: ["1 · Not at all", "2 · Mostly not", "3 · Partly", "4 · Mostly", "5 · Completely"] }
     }
   ]

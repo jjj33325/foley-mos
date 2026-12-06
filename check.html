@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Researcher check — audio files</title>
+<style>
+  body{margin:0;padding:28px;background:#F4F3EF;color:#17171B;font:14px/1.5 "Pretendard","Plus Jakarta Sans",system-ui,sans-serif}
+  h1{font-size:1.3rem;margin:0 0 4px} p{color:#6A6A75;margin:0 0 18px}
+  .sum{font-weight:600;margin-bottom:14px} .ok{color:#1B7F7A} .bad{color:#A3302A}
+  table{border-collapse:collapse;background:#fff;width:100%}
+  th,td{border:1px solid #DEDDD7;padding:8px;vertical-align:top;text-align:left}
+  th{background:#EDECE7;font-weight:600}
+  td.txt{min-width:220px;max-width:320px} td.txt code{font-size:.75rem;color:#6A6A75}
+  audio{width:180px;height:32px;display:block}
+  .st{font:12px "JetBrains Mono",monospace;margin-top:4px}
+  .empty{color:#A3302A;font-weight:600}
+</style>
+</head>
+<body>
+<h1>연구자 확인용 — 음원·문장 점검</h1>
+<p>참가자에게 보내지 마세요 (시스템 이름이 보입니다). 열 순서 = 평가 페이지의 위→아래 순서 (A–F).</p>
+<div class="sum" id="sum">확인 중…</div>
+<table id="t"></table>
+<script src="config.js"></script>
+<script>
+const C = window.MOS_CONFIG, LET = "ABCDEFGHIJ";
+const path = (s, id) => `${C.AUDIO_DIR}/${encodeURIComponent(s)}/${encodeURIComponent(s + "_" + id + C.AUDIO_EXT)}`;
+const esc = x => String(x).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let ok = 0, bad = 0, total = C.ITEMS.length * C.SYSTEMS.length;
+const t = document.getElementById("t");
+t.innerHTML = `<tr><th>item / text</th>${C.SYSTEMS.map((s, i) => `<th>${LET[i]} · ${esc(s)}</th>`).join("")}</tr>` +
+  C.ITEMS.map(it => `<tr><td class="txt"><code>${esc(it.id)}</code><br>${it.text ? esc(it.text) : '<span class="empty">문장 비어 있음</span>'}</td>${
+    C.SYSTEMS.map(s => `<td><audio controls preload="metadata" src="${path(s, it.id)}"></audio><div class="st">${esc(decodeURIComponent(path(s, it.id)))}</div></td>`).join("")}</tr>`).join("");
+const upd = () => { document.getElementById("sum").innerHTML =
+  `파일 ${ok + bad}/${total} 확인 · <span class="ok">정상 ${ok}</span> · <span class="bad">없음/오류 ${bad}</span> · 빈 문장 ${C.ITEMS.filter(i => !i.text).length}`; };
+document.querySelectorAll("audio").forEach(a => {
+  const st = a.nextElementSibling;
+  a.addEventListener("loadedmetadata", () => { ok++; st.innerHTML += `<br><span class="ok">✓ ${a.duration.toFixed(2)} s</span>`; upd(); });
+  a.addEventListener("error", () => { bad++; st.innerHTML += `<br><span class="bad">✗ 파일 없음 또는 재생 불가</span>`; upd(); });
+});
+upd();
+</script>
+</body>
+</html>

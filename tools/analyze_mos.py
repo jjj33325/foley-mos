@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Summarize MOS results.
 
-    python tools/analyze_mos.py results/*.csv --key private/system_key.json --target foleybridge
+    python tools/analyze_mos.py results/*.csv --target SB-CFM
 
 Input: CSVs downloaded from the page or exported from the Google Sheet (same columns; a leading
 'received_at' column from the Sheet is ignored).
@@ -15,7 +15,7 @@ Steps
   6. target vs every other system: two-sided Wilcoxon signed-rank on ratings paired by (listener, request),
      Holm-corrected within each axis
 """
-import argparse, json, sys
+import argparse, sys
 import numpy as np
 import pandas as pd
 from scipy.stats import wilcoxon
@@ -43,29 +43,23 @@ def boot_ci(df, axis, n=2000, seed=0):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("csv", nargs="+")
-    ap.add_argument("--key", required=True, help="private/system_key.json from build_stimuli.py")
-    ap.add_argument("--target", default="foleybridge")
+    ap.add_argument("--target", default="SB-CFM")
     ap.add_argument("--axes", default="OVL,REL")
-    ap.add_argument("--ref-system", default="reference")
+    ap.add_argument("--ref-system", default="Original")
     ap.add_argument("--min-ref", type=float, default=None)
     ap.add_argument("--out", default="mos_summary.csv")
     a = ap.parse_args()
     axes = a.axes.split(",")
 
-    key = json.load(open(a.key, encoding="utf-8"))
-    sid2sys = key["sid_to_system"]
-    n_expected = sum(1 for c in key["clips"] if not next(r for r in key["requests"] if r["rid"] == c["rid"])["practice"])
-
     df = pd.concat([pd.read_csv(f, encoding="utf-8-sig") for f in a.csv], ignore_index=True)
     df = df[df["phase"] == "test"].copy()
-    df["system"] = df["sid"].map(sid2sys)
-    if df["system"].isna().any():
-        sys.exit(f"[error] unknown sid(s): {sorted(df.loc[df.system.isna(), 'sid'].unique())}")
+    df["system"] = df["sid"]                  # sid is the audio/ folder name (Original, SB-CFM, ...)
     order_col = "received_at" if "received_at" in df else "finished_at"
     df = df.sort_values(order_col).drop_duplicates(["session_id", "rid", "sid"], keep="last")
     df = df.dropna(subset=axes)
 
     cnt = df.groupby("session_id").size()
+    n_expected = df.groupby("rid").sid.nunique().sum()   # items x systems seen in the data
     incomplete = cnt[cnt < n_expected].index
     df = df[~df.session_id.isin(incomplete)]
     print(f"sessions: {cnt.size} received, {len(incomplete)} incomplete dropped (expected {n_expected} rated clips each)")

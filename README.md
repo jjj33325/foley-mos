@@ -1,72 +1,70 @@
 # Foley TTA — MOS listening test
 
-텍스트 기반 Foley 생성 논문(*Text-Driven Compositional Foley Sound Generation With Measured-Attribute Captions and Conditional Flow Matching*)의 주관 평가(MOS) 페이지입니다.
-GitHub Pages 정적 사이트 + Google Apps Script(→ Google Sheet) 수집 구조입니다.
+텍스트 기반 Foley 생성 논문의 주관 평가(MOS) 페이지입니다. GitHub Pages 정적 사이트이고, 결과는 Google Apps Script를 거쳐 Google Sheet에 저장합니다.
 
-**Test page:** https://jjj33325.github.io/foley-mos/
+- **평가 페이지 (참가자용):** https://jjj33325.github.io/foley-mos/
+- **점검 페이지 (연구자용, 시스템 이름이 보이므로 참가자에게 보내지 말 것):** https://jjj33325.github.io/foley-mos/check.html
 
-## 구조
+## 구성
+- 7문항(조합 유형 7종), 문항마다 요청 문장 1개와 소리 6개(A–F)를 제시합니다.
+- 6개 소리는 위에서부터 `Original → AudioLDM2 → MMAudio → MeanAudio → TangoFlux → SB-CFM` 순서로 모든 문항에서 고정입니다(`config.js`의 `SYSTEMS` 순서).
+- 참가자에게는 "소리 A–F"만 보이고 시스템 이름은 보이지 않습니다.
+- 평가 축은 OVL(전반 품질)과 REL(문장 일치도: 소리 유무, 순서·겹침·반복 횟수)이며, 둘 다 5점 척도입니다.
 
-```
-index.html              평가 페이지 (KO/EN, 블라인드, 익명 ID, 무작위 순서, 끝까지 재생해야 점수 활성화, 이어하기)
-config.js               설정: Apps Script URL, 평가 축(OVL/REL), TEST_ID
-stimuli/                build_stimuli.py가 생성 (익명 파일명 .wav + stimuli.json)
-apps_script/Code.gs     결과 수집용 Apps Script
-tools/build_stimuli.py  음원 → 평가 자극 (모노·44.1 kHz·5 s·-23 LUFS·익명화)
-tools/analyze_mos.py    결과 CSV → MOS 표, 95% CI, Wilcoxon(Holm)
-private/                시스템 매핑 키 (gitignore — 절대 커밋 금지)
-```
-
-## 1. 음원 준비
+## 올릴 파일
 
 ```
-raw/<system>/<rid>.wav      # system 폴더명 예: reference, foleybridge, mmaudio, tangoflux, audioldm2, meanaudio_id
-mos_requests.csv            # columns: rid,type,text[,practice]   type ∈ single|sequential|overlap|repeated
+foley-mos/
+├── config.js                 ← ITEMS[].text 7개에 요청 문장 입력
+└── audio/
+    ├── Original/   Original_1_sequence.wav … Original_7_seq_overlap_rep.wav
+    ├── AudioLDM2/  AudioLDM2_1_sequence.wav …
+    ├── MMAudio/    MMAudio_1_sequence.wav …
+    ├── MeanAudio/  MeanAudio_1_sequence.wav …
+    ├── TangoFlux/  TangoFlux_1_sequence.wav …
+    └── SB-CFM/     SB-CFM_1_sequence.wav …
 ```
 
-`rid`·`text`는 FoleyComp test split의 요청 그대로 사용합니다. 모든 시스템은 같은 요청·같은 seed로 생성합니다.
+파일 경로 규칙은 `audio/<시스템>/<시스템>_<문항 id>.wav`이고, 폴더·파일 이름은 대소문자까지 정확히 일치해야 합니다(GitHub Pages는 대소문자를 구분합니다).
+- 문항 id: `1_sequence`, `2_overlap`, `3_repetition`, `4_seq_overlap`, `5_seq_rep`, `6_overlap_rep`, `7_seq_overlap_rep`
+- 확장자가 `.wav`가 아니면 `config.js`의 `AUDIO_EXT`를 바꾸면 됩니다.
 
-## 2. 자극 빌드
+### (권장) 라우드니스 정규화
+시스템마다 출력 크기가 다르면 큰 소리가 더 좋게 들리는 편향이 생깁니다. 원본을 `raw_audio/`에 같은 구조로 두고 다음을 실행하세요.
 
 ```bash
-pip install soundfile pyloudnorm scipy numpy
-python tools/build_stimuli.py --requests mos_requests.csv --raw raw \
-  --systems reference,foleybridge,mmaudio,tangoflux,audioldm2,meanaudio_id \
-  --sample-per-type 4 --practice 1 --seed 0 --site . --key private/system_key.json
+pip install soundfile pyloudnorm numpy
+python tools/normalize_audio.py --in raw_audio --out audio      # -23 LUFS, 피크 -1 dBFS 상한
 ```
+gain만 바꾸며 샘플레이트·채널·길이는 그대로 둡니다. `raw_audio/`는 `.gitignore`에 들어 있어 올라가지 않습니다.
 
-- `--sample-per-type 4`: 조합 유형별 4개씩 층화 추출 → 본 평가 16문항, 연습 1문항(본 평가와 겹치지 않음)
-- 모든 클립: 모노 다운믹스, 44.1 kHz 리샘플, 5.0 s로 자르기/패딩, ITU-R BS.1770 적분 라우드니스 −23 LUFS, 샘플 피크 −1 dBFS 상한(초과 시 라우드니스를 낮추고 경고 출력)
-- 파일명은 `sha256(salt|system|rid)` 16자리, manifest에는 `S1…Sn` 코드만 기록 → 매핑은 `private/system_key.json`에만 존재
+### 업로드 확인
+1. GitHub 웹에서 `Add file → Upload files`로 `audio/` 폴더를 끌어다 놓고 Commit합니다. 또는 `git add audio config.js && git commit && git push`로 올립니다.
+2. 1–2분 뒤 `check.html`을 열어 "정상 42, 없음/오류 0, 빈 문장 0"인지 확인합니다.
 
-## 3. 수집 서버 (Google Sheet)
-
+## 결과 수집 (Google Sheet)
 1. 빈 Google Sheet → 확장 프로그램 → Apps Script → `apps_script/Code.gs` 붙여넣기 → 저장
 2. 배포 → 새 배포 → 웹 앱 / 실행: 나 / 액세스: 모든 사용자 → `/exec` URL 복사
-3. `config.js`의 `APPS_SCRIPT_URL`에 붙여넣기. 비워두면 참가자가 CSV를 내려받아 이메일로 보내는 방식만 동작합니다.
+3. `config.js`의 `APPS_SCRIPT_URL`에 붙여넣습니다. 비워 두면 참가자가 CSV를 내려받아 이메일로 보내는 방식만 동작합니다.
 
-## 4. GitHub Pages 배포
-
-Settings → Pages: Source `Deploy from a branch`, Branch `main` / `(root)`. `main`에 push하면 1–2분 뒤 자동 재배포됩니다.
-
-## 5. 분석
-
+## 분석
 ```bash
-python tools/analyze_mos.py results/*.csv --key private/system_key.json --target foleybridge
-# 선택: --min-ref 3.0  (reference REL 평균 3.0 미만 청취자 제외; 사용 시 논문에 기준 명시)
+python tools/analyze_mos.py results/*.csv --target SB-CFM
 ```
+출력:
+- 시스템별 N, 평균 ± SD, 청취자 단위 cluster bootstrap 95% CI
+- 조합 유형별 평균
+- SB-CFM 대 나머지 시스템의 Wilcoxon signed-rank 검정(청취자×문항 쌍, Holm 보정)
 
-출력: 시스템별 N, 평균 ± SD, 청취자 단위 cluster bootstrap 95% CI, 조합 유형별 평균, target 대비 Wilcoxon signed-rank(청취자×요청 쌍, Holm 보정).
-
-## 설계 근거
-
-| 항목 | 선택 | 근거 |
+## 설계와 한계
+| 항목 | 선택 | 비고 |
 |---|---|---|
-| 척도 | 5점 ACR, Bad–Excellent | [ITU-T P.800](https://www.itu.int/rec/T-REC-P.800-199608-I) |
-| 평가 축 | OVL(전반 품질), REL(텍스트 일치도) | AudioLDM·Make-An-Audio·TangoFlux 등 TTA 주관평가 관례 |
-| 라우드니스 | −23 LUFS 정규화 | [ITU-R BS.1770](https://www.itu.int/rec/R-REC-BS.1770), [EBU R128](https://tech.ebu.ch/publications/r128) |
-| 블라인드 | 익명 파일명 + S코드, 시스템명 비공개 | 라벨 편향 방지 |
-| 순서 | 청취자별 seed로 문항·시스템 순서 무작위 | 순서 효과 상쇄 |
-| 재생 강제 | 실제 재생 시간 ≥ 90%일 때만 점수 활성화 (끝으로 seek해도 해제 안 됨) | 미청취 평가 방지 |
-| 참가자 정보 | 자동 발급 무작위 ID(`L-XXXXXX`), 오디오 경력·청취 장치만 수집 (이름·연령 미수집) | 익명성; 경력·장치는 청취자 구성 보고·스피커 청취자 제외용 |
-| Hidden reference | `reference`(원 녹음)를 같은 조건으로 포함 | 상한 기준, 청취자 선별 기준 |
+| 척도 | 5점 ACR | [ITU-T P.800](https://www.itu.int/rec/T-REC-P.800-199608-I) |
+| 참가자 정보 | 자동 발급 무작위 ID, 오디오 경력·청취 장치만 수집 | 이름·연령 미수집 |
+| 재생 강제 | 실제 재생 시간이 90% 이상일 때만 점수 활성화 | 끝으로 건너뛰어도 활성화되지 않음 |
+| 순서 | 문항·소리 순서 고정 | `SHUFFLE_*`를 `true`로 바꾸면 청취자별 무작위 |
+| 블라인드 | 화면에는 A–F만 표시, 오디오 우클릭 메뉴 차단 | 아래 한계 참고 |
+
+**한계 (논문에 적을 때 고려할 것):**
+- **고정 순서:** 매 문항 A가 원본이라는 것을 청취자가 몇 문항 만에 학습할 수 있고, 위치에 따른 순서 효과가 시스템 효과와 섞입니다.
+- **파일 이름 노출:** 파일 이름에 시스템명이 들어 있어서 개발자 도구나 공개 저장소를 열면 확인할 수 있습니다. 일반 참가자가 화면에서 볼 수는 없습니다.
