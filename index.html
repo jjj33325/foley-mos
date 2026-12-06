@@ -90,6 +90,9 @@
   .req p.en{font-family:"Plus Jakarta Sans",sans-serif;font-size:.88rem;font-weight:400;color:var(--dim);margin-top:6px;line-height:1.5}
   .clip{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:14px 18px;margin-bottom:12px;transition:border-color .2s,box-shadow .2s}
   .clip.done{border-color:var(--rule)}
+  .refcard{background:rgba(27,127,122,.05);border:1px dashed var(--teal);border-radius:8px;padding:12px 18px;margin-bottom:16px}
+  .refcard .lab{color:var(--teal)}
+  .refcard .st{color:var(--teal);width:auto;white-space:nowrap}
   .clip.active{border-color:var(--violet-lo);box-shadow:0 0 0 3px var(--violet-wash)}
   .clip-h{display:flex;align-items:center;gap:14px;margin-bottom:10px}
   .clip-h .lab{font-family:"Outfit",sans-serif;font-weight:700;font-size:1.05rem;width:84px;flex:none}
@@ -150,6 +153,7 @@ const LS_KEY = "mos:" + C.TEST_ID;
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const OFF = q => (q && q.ref ? 1 : 0);   // rated sounds start at B when A is the reference
 
 /* ------------------------------------------------------------------ text */
 const T = {
@@ -157,7 +161,7 @@ const T = {
     steps: ["소개","참가자 정보","평가 기준","볼륨 조정","연습","본 평가","완료"],
     kicker: "청취 평가 · MOS",
     title: 'Foley 효과음 생성 <span class="hl">청취 평가</span>',
-    intro: "텍스트 요청 문장으로부터 생성된 Foley 효과음(발소리, 문 닫히는 소리, 유리 깨지는 소리 등)을 듣고, 각 소리의 <b>전반적 품질</b>과 <b>요청 문장과의 일치도</b>를 1–5점으로 평가하는 실험입니다. 한 문항에는 같은 요청에 대한 여러 소리가 A–F로 제시되며, 어떤 소리가 어떤 시스템의 출력인지는 공개되지 않습니다.",
+    intro: "텍스트 요청 문장으로부터 생성된 Foley 효과음(발소리, 문 닫히는 소리, 유리 깨지는 소리 등)을 듣고, 각 소리의 <b>전반적 품질</b>과 <b>요청 문장과의 일치도</b>를 1–5점으로 평가하는 실험입니다. 각 문항에는 참고용 원본 소리(A)와 평가할 소리 B–F가 제시되며, B–F가 각각 어떤 시스템의 출력인지는 공개되지 않습니다.",
     fRequests: "평가 문항", fClips: "평가할 소리", fTime: "예상 소요 시간", fMin: "분",
     reqTitle: "참여 조건",
     reqs: ["<b>헤드폰 착용</b>(밀폐형 권장). 노트북·휴대폰 스피커는 사용하지 마세요.","<b>조용한 환경</b>에서 한 번에 끝까지 진행해 주세요. 중간에 창을 닫아도 같은 브라우저로 다시 열면 이어서 할 수 있습니다.","PC의 Chrome·Edge·Firefox·Safari 최신 버전을 권장합니다."],
@@ -176,7 +180,7 @@ const T = {
     resumeGo: "이어서 하기", resumeNew: "새로 시작",
     guideTitle: "평가 기준",
     guideLede: "각 소리에 두 가지 점수를 매깁니다. 두 점수는 서로 독립적입니다. 깨끗하지만 요청과 다른 소리는 OVL은 높고 REL은 낮게 평가하세요.",
-    rules: ["각 소리는 <b>끝까지 한 번 재생해야</b> 점수 버튼이 활성화됩니다. 몇 번이든 다시 들어도 됩니다.","소리는 A–F 라벨로만 표시되며, 어떤 소리가 어떤 시스템의 출력인지는 공개되지 않습니다.","한 문항 안의 소리끼리 비교해도 되지만, 점수는 각 소리의 <b>절대적인</b> 수준에 맞춰 주세요.","요청 문장은 국문(위)과 영문(아래)으로 제시됩니다. 두 문장은 같은 장면을 설명합니다. 요청된 소리가 모두 들리는지, 사건의 순서·겹침·반복 횟수가 문장과 맞는지를 기준으로 판단하세요."],
+    rules: ["각 소리는 <b>끝까지 한 번 재생해야</b> 점수 버튼이 활성화됩니다. 몇 번이든 다시 들어도 됩니다.","<b>A는 원본(Reference)</b>으로 참고용이며 평가하지 않습니다. 평가는 <b>B–F</b>에만 합니다. B–F가 어떤 시스템의 출력인지는 공개되지 않습니다.","한 문항 안의 소리끼리 비교해도 되지만, 점수는 각 소리의 <b>절대적인</b> 수준에 맞춰 주세요.","요청 문장은 국문(위)과 영문(아래)으로 제시됩니다. 두 문장은 같은 장면을 설명합니다. 요청된 소리가 모두 들리는지, 사건의 순서·겹침·반복 횟수가 문장과 맞는지를 기준으로 판단하세요."],
     score: "점수", meaning: "의미",
     calibTitle: "볼륨 조정",
     calibLede: "아래 소리를 재생하면서 <b>편안하게 들리는 크기</b>로 볼륨을 맞추세요. 평가가 끝날 때까지 볼륨을 바꾸지 마세요. 모든 평가 음원은 같은 라우드니스로 정규화되어 있습니다.",
@@ -185,7 +189,7 @@ const T = {
     practiceLede: "본 평가와 같은 형식의 연습입니다. 연습 점수는 분석에 사용되지 않습니다.",
     trial: (i, n) => `문항 ${i} / ${n}`, practice: (i, n) => `연습 ${i} / ${n}`,
     request: "요청 문장",
-    sample: "소리", notPlayed: "재생 전", playing: "재생 중", played: "청취 완료",
+    sample: "소리", refLabel: "A · 원본 (Reference)", refNote: "참고용 · 평가하지 않음", notPlayed: "재생 전", playing: "재생 중", played: "청취 완료",
     needAll: "모든 소리를 끝까지 듣고 두 항목 모두 평가해야 다음으로 넘어갈 수 있습니다.",
     practiceDone: "연습이 끝났습니다. 이제 본 평가를 시작합니다.",
     doneTitle: "평가가 끝났습니다. 감사합니다!",
@@ -205,7 +209,7 @@ const T = {
     steps: ["Intro","Participant","Guidelines","Volume","Practice","Test","Done"],
     kicker: "Listening test · MOS",
     title: 'Foley sound generation <span class="hl">listening test</span>',
-    intro: "You will hear Foley sound effects (footsteps, door slams, breaking glass, …) generated from short text requests, and rate each one on <b>overall quality</b> and <b>relevance to the request</b> on a 1–5 scale. Each page presents several sounds for the same request, labelled A–F; which system produced which sound is not revealed.",
+    intro: "You will hear Foley sound effects (footsteps, door slams, breaking glass, …) generated from short text requests, and rate each one on <b>overall quality</b> and <b>relevance to the request</b> on a 1–5 scale. Each page gives an original recording as a reference (A) and sounds B–F to rate; which system produced each of B–F is not revealed.",
     fRequests: "Requests", fClips: "Sounds to rate", fTime: "Estimated time", fMin: "min",
     reqTitle: "Requirements",
     reqs: ["<b>Wear headphones</b> (closed-back preferred). Do not use laptop or phone speakers.","Work in a <b>quiet room</b> and, if possible, in one sitting. If you close the window, reopening the page in the same browser lets you resume.","A recent desktop Chrome, Edge, Firefox, or Safari is recommended."],
@@ -224,7 +228,7 @@ const T = {
     resumeGo: "Resume", resumeNew: "Start over",
     guideTitle: "Rating guidelines",
     guideLede: "Each sound gets two independent scores. A clean sound that does not match the request should get a high OVL and a low REL.",
-    rules: ["The rating buttons unlock after a sound has been <b>played to the end once</b>. You may replay as often as you like.","Sounds are shown only as A–F; which system produced which sound is not revealed.","You may compare sounds on a page, but rate each on its <b>absolute</b> level.","Each request is given in Korean (top) and English (below); both describe the same scene. Judge relevance by whether every requested sound is present and whether the order, overlap, and number of repetitions match the text."],
+    rules: ["The rating buttons unlock after a sound has been <b>played to the end once</b>. You may replay as often as you like.","<b>A is the original recording (reference)</b>, for listening only — do not rate it. Rate <b>B–F</b> only; which system produced each is not revealed.","You may compare sounds on a page, but rate each on its <b>absolute</b> level.","Each request is given in Korean (top) and English (below); both describe the same scene. Judge relevance by whether every requested sound is present and whether the order, overlap, and number of repetitions match the text."],
     score: "Score", meaning: "Meaning",
     calibTitle: "Set your volume",
     calibLede: "Play the sound below and set the volume to a <b>comfortable level</b>. Keep it unchanged until the end. All test sounds are normalized to the same loudness.",
@@ -233,7 +237,7 @@ const T = {
     practiceLede: "Practice in the same format as the test. Practice ratings are not analyzed.",
     trial: (i, n) => `Page ${i} / ${n}`, practice: (i, n) => `Practice ${i} / ${n}`,
     request: "Text request",
-    sample: "Sound", notPlayed: "not played", playing: "playing", played: "listened",
+    sample: "Sound", refLabel: "A · Original (reference)", refNote: "for reference · not rated", notPlayed: "not played", playing: "playing", played: "listened",
     needAll: "Play every sound to the end and give both ratings to continue.",
     practiceDone: "Practice finished. The test starts now.",
     doneTitle: "All done — thank you!",
@@ -422,10 +426,13 @@ function viewTrial(app){
   app.innerHTML = `${head}
     <div class="req"><span class="eyebrow">${t().request}</span><p>${esc(q.ko)}</p>${q.en ? `<p class="en" lang="en">${esc(q.en)}</p>` : ""}</div>
     <div class="remind"><div>${t().remindOVL}</div><div>${t().remindREL}</div></div>
+    ${q.ref ? `<div class="refcard"><div class="clip-h"><span class="lab" style="width:auto">${t().refLabel}</span>
+          <audio controls preload="auto" controlsList="nodownload noplaybackrate" src="${esc(q.ref)}"></audio>
+          <span class="st">${t().refNote}</span></div></div>` : ""}
     <div id="clips">${tr.clips.map((sid, n) => {
       const R = S.ratings[rkey(phase, tr.rid, sid)] || {};
       return `<div class="clip" data-sid="${esc(sid)}">
-        <div class="clip-h"><span class="lab">${t().sample} ${LETTERS[n]}</span>
+        <div class="clip-h"><span class="lab">${t().sample} ${LETTERS[n + OFF(q)]}</span>
           <audio controls preload="auto" controlsList="nodownload noplaybackrate" src="${esc(clipFile(tr.rid, sid))}"></audio>
           <span class="st ${R.full ? "ok" : ""}">${R.full ? "✓ " + t().played : t().notPlayed}</span></div>
         ${C.AXES.map(a => `<div class="axis"><span class="an">${esc(a.key)}</span>
@@ -442,6 +449,12 @@ function viewTrial(app){
   const complete = () => tr.clips.every(sid => { const R = S.ratings[rkey(phase, tr.rid, sid)]; return R && R.full && C.AXES.every(a => R[a.key]); });
   const refresh = () => { const ok = complete(); $("#go").disabled = !ok; $("#need").style.visibility = ok ? "hidden" : "visible"; };
 
+  const refAu = $(".refcard audio", app);
+  if (refAu){
+    refAu.addEventListener("contextmenu", e => e.preventDefault());
+    refAu.addEventListener("play", () => { audios.forEach(o => { if (o !== refAu) o.pause(); });
+      app.querySelectorAll(".clip").forEach(c => c.classList.remove("active")); });
+  }
   app.querySelectorAll(".clip").forEach(card => {
     const sid = card.dataset.sid, key = rkey(phase, tr.rid, sid);
     const R = S.ratings[key] = Object.assign({ plays: 0, listened: 0, full: false }, S.ratings[key] || {});
@@ -486,7 +499,7 @@ function viewTrial(app){
   const leave = dir => {
     audios.forEach(a => a.pause());
     const sec = (performance.now() - pageStart) / 1000;
-    tr.clips.forEach(sid => { const R = S.ratings[rkey(phase, tr.rid, sid)]; R.pageSec = (R.pageSec || 0) + sec; R.pos = LETTERS[tr.clips.indexOf(sid)]; });
+    tr.clips.forEach(sid => { const R = S.ratings[rkey(phase, tr.rid, sid)]; R.pageSec = (R.pageSec || 0) + sec; R.pos = LETTERS[tr.clips.indexOf(sid) + OFF(q)]; });
     if (isPrac){
       if (dir > 0){ if (S.pidx < list.length - 1){ S.pidx++; go(4); } else { S.pidx = list.length; alert(t().practiceDone); go(5); } }
       else { if (S.pidx > 0){ S.pidx--; go(4); } else go(3); }
@@ -559,7 +572,8 @@ const audioPath = (sys, id) => `${C.AUDIO_DIR}/${encodeURIComponent(sys)}/${enco
 M = {
   calibration: audioPath(C.CALIBRATION.system, C.CALIBRATION.item),
   requests: C.ITEMS.map(it => ({ rid: it.id, type: it.id.replace(/^\d+_/, ""), group: it.group || "", ko: it.ko, en: it.en, practice: !!it.practice,
-                                 clips: C.SYSTEMS.map(sys => ({ sid: sys, file: audioPath(sys, it.id) })) }))
+                                 ref: C.REFERENCE ? audioPath(C.REFERENCE, it.id) : "",
+                                 clips: C.SYSTEMS.filter(sys => sys !== C.REFERENCE).map(sys => ({ sid: sys, file: audioPath(sys, it.id) })) }))
 };
 S = newSession();
 // ?selftest=1 : sends ONE row with phase "selftest" (ignored by Table9 and analyze_mos.py) and prints the

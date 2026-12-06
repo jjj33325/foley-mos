@@ -8,7 +8,7 @@ window.MOS_CONFIG = {
 
   // Test identifier written into every result row (bump when audio or sentences change).
   // Must also be listed in ALLOWED_TEST_IDS in apps_script/Code.gs.
-  TEST_ID: "foley-tta-mos-v3",
+  TEST_ID: "foley-tta-mos-v4",
 
   // ---- audio files ---------------------------------------------------------
   // Path of every clip:  audio/<SYSTEM>/<SYSTEM>_<ITEM id><AUDIO_EXT>
@@ -17,8 +17,12 @@ window.MOS_CONFIG = {
   AUDIO_EXT: ".wav",
 
   // Folder names under audio/, in the order they appear on every page (top → bottom).
-  // Listeners only see "Sound A … F"; these names are never shown on the test page.
+  // Model names are never shown on the test page.
   SYSTEMS: ["Original", "AudioLDM2", "MMAudio", "MeanAudio", "TangoFlux", "SB-CFM"],
+
+  // Shown at the top as "A · 원본 (Reference)" for listening only — NOT rated.
+  // The remaining systems are rated, labelled B, C, D, E, F in the SYSTEMS order above.
+  REFERENCE: "Original",
 
   // One page per item, shown in this order.
   //   ko    : main sentence shown to listeners (large)

@@ -9,7 +9,7 @@
  *   Table9     mean ± 95 % CI per system × Eval group × axis, rebuilt after every submission
  *              and from the menu "MOS → Table 9 갱신"
  */
-const TEST_ID = "foley-tta-mos-v3";          // must equal TEST_ID in config.js
+const TEST_ID = "foley-tta-mos-v4";          // must equal TEST_ID in config.js
 const SYSTEMS = [                             // folder name → row label of Table 9, in table order
   ["Original",  "Ground truth"],
   ["AudioLDM2", "AudioLDM 2"],
@@ -20,7 +20,9 @@ const SYSTEMS = [                             // folder name → row label of Ta
 ];
 const GROUPS = ["Eval1", "Eval2"];
 const AXES = ["OVL", "REL"];
-const N_ITEMS = 7;                            // a session counts only if all 7 × 6 = 42 clips are rated
+const N_ITEMS = 7;
+const REFERENCE = "Original";                // listened to as reference, not rated → "–" in Table 9
+// a session counts only if every item × rated system (7 × 5 = 35) has both ratings
 const MAX_ROWS = 3000;
 
 /* ------------------------------------------------------------------ web app */
@@ -89,7 +91,7 @@ function summarize(header, rows, stamp) {
     const ok = AXES.every(function (a) { return r[c[a]] !== "" && r[c[a]] !== null; });
     if (ok) per[r[c.session_id]] = (per[r[c.session_id]] || 0) + 1;
   });
-  const need = N_ITEMS * SYSTEMS.length;
+  const need = N_ITEMS * SYSTEMS.filter(function (s) { return s[0] !== REFERENCE; }).length;
   const done = {};
   Object.keys(per).forEach(function (s) { if (per[s] >= need) done[s] = true; });
   const nDone = Object.keys(done).length, nAll = Object.keys(per).length;
