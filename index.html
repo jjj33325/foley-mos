@@ -82,6 +82,7 @@
   .btn:disabled{opacity:.35;cursor:not-allowed}
   .hint{font-size:.84rem;color:var(--faint)}
   .warn{font-size:.86rem;color:var(--red)}
+  .card.hpwarn{border:1px solid var(--red);background:rgba(163,48,42,.05);color:var(--ink);font-size:.95rem}
 
   /* ---------- trial ---------- */
   .req{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--violet);border-radius:8px;padding:18px 22px;margin:8px 0 22px}
@@ -169,9 +170,10 @@ const T = {
     intro: "텍스트 요청 문장으로부터 생성된 Foley 효과음(발소리, 문 닫히는 소리, 유리 깨지는 소리 등)을 듣고, 각 소리의 <b>전반적 품질</b>과 <b>요청 문장과의 일치도</b>를 1–5점으로 평가하는 실험입니다. 각 문항에는 참고용 원본 소리(A)와 평가할 소리 B–F가 제시되며, B–F가 각각 어떤 시스템의 출력인지는 공개되지 않습니다.",
     fRequests: "평가 문항", fClips: "평가할 소리", fTime: "예상 소요 시간", fMin: "분",
     reqTitle: "참여 조건",
-    reqs: ["<b>헤드폰 착용</b>(밀폐형 권장). 노트북·휴대폰 스피커는 사용하지 마세요.","<b>조용한 환경</b>에서 한 번에 끝까지 진행해 주세요. 중간에 창을 닫아도 같은 브라우저로 다시 열면 이어서 할 수 있습니다.","PC의 Chrome·Edge·Firefox·Safari 최신 버전을 권장합니다."],
+    hpWarn: "<b>반드시 헤드폰(또는 이어폰)을 착용하고 평가해 주세요.</b> 노트북·휴대폰 스피커로는 소리 차이를 정확히 구분할 수 없습니다.",
+    reqs: ["<b>조용한 환경</b>에서 한 번에 끝까지 진행해 주세요. 중간에 창을 닫아도 같은 브라우저로 다시 열면 이어서 할 수 있습니다.","PC의 Chrome·Edge·Firefox·Safari 최신 버전을 권장합니다."],
     consentTitle: "연구 참여 동의",
-    consent: "수집 항목은 오디오 관련 경력, 청취 장치, 평가 점수뿐입니다. 참가자는 자동으로 발급되는 무작위 ID로만 구분되며, 이름·연령·연락처 등 개인을 식별할 수 있는 정보는 수집하지 않습니다. 결과는 연구 논문의 통계 분석에만 사용됩니다.",
+    consent: "수집 항목은 평가 점수뿐입니다. 참가자는 자동으로 발급되는 무작위 ID로만 구분되며, 이름·연령·연락처 등 개인을 식별할 수 있는 정보는 수집하지 않습니다. 결과는 연구 논문의 통계 분석에만 사용됩니다.",
     agree: "위 내용을 읽었으며 연구 참여에 동의합니다.",
     start: "시작하기", next: "다음", prev: "이전", finish: "평가 제출",
     infoTitle: "참가자 정보",
@@ -217,9 +219,10 @@ const T = {
     intro: "You will hear Foley sound effects (footsteps, door slams, breaking glass, …) generated from short text requests, and rate each one on <b>overall quality</b> and <b>relevance to the request</b> on a 1–5 scale. Each page gives an original recording as a reference (A) and sounds B–F to rate; which system produced each of B–F is not revealed.",
     fRequests: "Requests", fClips: "Sounds to rate", fTime: "Estimated time", fMin: "min",
     reqTitle: "Requirements",
-    reqs: ["<b>Wear headphones</b> (closed-back preferred). Do not use laptop or phone speakers.","Work in a <b>quiet room</b> and, if possible, in one sitting. If you close the window, reopening the page in the same browser lets you resume.","A recent desktop Chrome, Edge, Firefox, or Safari is recommended."],
+    hpWarn: "<b>Please wear headphones (or earphones) for the whole test.</b> Laptop or phone speakers cannot reveal the differences between the sounds.",
+    reqs: ["Work in a <b>quiet room</b> and, if possible, in one sitting. If you close the window, reopening the page in the same browser lets you resume.","A recent desktop Chrome, Edge, Firefox, or Safari is recommended."],
     consentTitle: "Consent",
-    consent: "We collect only your audio background, listening device, and ratings. You are identified by an automatically issued random ID; no name, age, contact, or other identifying information is collected. Results are used only for statistical analysis in a research paper.",
+    consent: "We collect only your ratings. You are identified by an automatically issued random ID; no name, age, contact, or other identifying information is collected. Results are used only for statistical analysis in a research paper.",
     agree: "I have read the above and agree to take part.",
     start: "Start", next: "Next", prev: "Back", finish: "Submit",
     infoTitle: "About you",
@@ -307,7 +310,7 @@ function chrome(){
   document.documentElement.lang = lang;
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
   const nSteps = t().steps.length;
-  $("#stepLabel").textContent = `${S.step + 1}/${nSteps} · ${t().steps[S.step]}`;
+  $("#stepLabel").textContent = t().steps[S.step];
   // bar: setup screens fill the first 15 %, the test pages the rest
   let frac = Math.min(S.step, 4) / 4 * 0.15;
   if (S.step === 5 && S.order.length) frac = 0.15 + 0.85 * S.idx / S.order.length;
@@ -344,6 +347,7 @@ function viewIntro(app){
       <div class="fact"><b>${k.clips}</b><span>${t().fClips}</span></div>
       <div class="fact"><b>≈ ${k.min} ${t().fMin}</b><span>${t().fTime}</span></div>
     </div>
+    <div class="card hpwarn">⚠ ${t().hpWarn}</div>
     <div class="card"><h3>${t().reqTitle}</h3><ul class="clean">${t().reqs.map(x => `<li>${x}</li>`).join("")}</ul></div>
     ${resumable ? `<div class="card" style="border-color:var(--violet-lo)"><h3>${t().resumeTitle}</h3>
       <p class="hint" style="margin:0 0 12px">${esc(t().resume(resumable.info.pid, resumable.idx, resumable.order.length))}</p>
@@ -352,7 +356,7 @@ function viewIntro(app){
       <label class="chk"><input type="checkbox" id="agree"> <span>${t().agree}</span></label></div>
     <div class="actions"><button class="btn" id="go" disabled>${t().start} →</button></div>`;
   $("#agree").onchange = e => { $("#go").disabled = !e.target.checked; };
-  $("#go").onclick = () => { resumable = null; go(1); };
+  $("#go").onclick = () => { resumable = null; if (!S.order.length) buildOrder(); go(2); };
   if (resumable){
     $("#resumeGo").onclick = () => { S = resumable; resumable = null; go(Math.max(2, Math.min(S.step, 5))); };
     $("#resumeNew").onclick = () => { resumable = null; render(); };
@@ -401,7 +405,7 @@ function viewGuide(app){
     ${C.AXES.map(a => `<div class="card"><h3>${esc(ax(a).name)}</h3><p class="hint" style="margin:0 0 4px">${esc(ax(a).q)}</p>${scaleTable(a)}</div>`).join("")}
     <div class="card"><ul class="clean">${t().rules.map(x => `<li>${x}</li>`).join("")}</ul></div>
     <div class="actions"><button class="btn ghost" id="back">← ${t().prev}</button><button class="btn" id="go">${t().next} →</button></div>`;
-  $("#back").onclick = () => go(1);
+  $("#back").onclick = () => go(0);
   $("#go").onclick = () => go(3);
 }
 
@@ -523,7 +527,7 @@ function rows(){
   const out = [], fin = S.finishedAt || new Date().toISOString();
   const add = (phase, list) => list.forEach((tr, n) => tr.clips.forEach(sid => {
     const R = S.ratings[rkey(phase, tr.rid, sid)] || {}, q = reqById(tr.rid);
-    out.push([C.TEST_ID, S.sessionId, S.info.pid, lang, S.info.exp, S.info.dev, phase, n + 1, tr.rid, q.type || "", q.group || "", sid, R.pos || "",
+    out.push([C.TEST_ID, S.sessionId, S.info.pid, lang, S.info.exp || "", S.info.dev || "", phase, n + 1, tr.rid, q.type || "", q.group || "", sid, R.pos || "",
               ...C.AXES.map(a => R[a.key] ?? ""), R.plays || 0, (R.listened || 0).toFixed(2), (R.pageSec || 0).toFixed(1), S.startedAt, fin]);
   }));
   add("practice", S.practice); add("test", S.order);
