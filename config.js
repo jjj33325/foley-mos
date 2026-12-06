@@ -70,19 +70,20 @@ window.MOS_CONFIG = {
   AFFILIATION: "Chosun University · Department of Computer Engineering",
 
   // Rating axes.  Five-point absolute category rating (ACR), ITU-T P.800 labels.
+  // key (OVL / REL) is what the Sheet and CSV columns are called; listeners only see name / short.
   AXES: [
     {
       key: "OVL",
-      ko: { name: "전반적 품질 (OVL)", q: "이 소리는 녹음된 실제 소리로서 얼마나 자연스럽고 깨끗합니까? 요청 문장은 고려하지 마세요.",
+      ko: { name: "음질", short: "음질", q: "이 소리는 녹음된 실제 소리로서 얼마나 자연스럽고 깨끗합니까? 요청 문장은 고려하지 마세요.",
             labels: ["1 · 나쁨", "2 · 부족", "3 · 보통", "4 · 좋음", "5 · 매우 좋음"] },
-      en: { name: "Overall quality (OVL)", q: "How natural and clean is this sound as a recording? Ignore the text request.",
+      en: { name: "Sound quality", short: "Quality", q: "How natural and clean is this sound as a recording? Ignore the text request.",
             labels: ["1 · Bad", "2 · Poor", "3 · Fair", "4 · Good", "5 · Excellent"] }
     },
     {
       key: "REL",
-      ko: { name: "요청 일치도 (REL)", q: "이 소리는 요청 문장과 얼마나 일치합니까? 요청된 소리가 모두 들리는지, 그리고 사건의 순서·겹침·반복 횟수가 문장과 맞는지 판단하세요.",
+      ko: { name: "문장 정확도", short: "문장 정확도", q: "이 소리는 요청 문장과 얼마나 일치합니까? 요청된 소리가 모두 들리는지, 그리고 사건의 순서·겹침·반복 횟수가 문장과 맞는지 판단하세요.",
             labels: ["1 · 전혀 불일치", "2 · 대부분 불일치", "3 · 일부 일치", "4 · 대부분 일치", "5 · 완전히 일치"] },
-      en: { name: "Relevance to text (REL)", q: "How well does this sound match the request? Judge whether every requested sound is present and whether the order, overlap, and number of repetitions match the text.",
+      en: { name: "Text accuracy", short: "Text accuracy", q: "How well does this sound match the request? Judge whether every requested sound is present and whether the order, overlap, and number of repetitions match the text.",
             labels: ["1 · Not at all", "2 · Mostly not", "3 · Partly", "4 · Mostly", "5 · Completely"] }
     }
   ]

@@ -86,21 +86,24 @@
   /* ---------- trial ---------- */
   .req{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--violet);border-radius:8px;padding:18px 22px;margin:8px 0 22px}
   .req .eyebrow{color:var(--violet-lo)}
+  html[lang=ko] body{word-break:keep-all;overflow-wrap:break-word}   /* no line breaks inside Korean words */
+  html[lang=ko] .eyebrow, html[lang=ko] .steps, html[lang=ko] .clip-h .st{font-family:"Pretendard",sans-serif;letter-spacing:.02em;text-transform:none;font-size:.76rem}
   .req p{font-family:"Pretendard","Outfit",sans-serif;font-size:1.22rem;font-weight:500;line-height:1.5;margin:0;color:var(--ink)}
   .req p.en{font-family:"Plus Jakarta Sans",sans-serif;font-size:.88rem;font-weight:400;color:var(--dim);margin-top:6px;line-height:1.5}
   .clip{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:14px 18px;margin-bottom:12px;transition:border-color .2s,box-shadow .2s}
   .clip.done{border-color:var(--rule)}
   .refcard{background:rgba(27,127,122,.05);border:1px dashed var(--teal);border-radius:8px;padding:12px 18px;margin-bottom:16px}
-  .refcard .lab{color:var(--teal)}
-  .refcard .st{color:var(--teal);width:auto;white-space:nowrap}
+  .refcard .lab.ref{color:var(--teal);width:170px;line-height:1.3}
+  .refcard .lab.ref small{display:block;font:400 .72rem "Pretendard",sans-serif;color:var(--dim);margin-top:3px}
+  .refcard .clip-h{margin-bottom:0}
   .clip.active{border-color:var(--violet-lo);box-shadow:0 0 0 3px var(--violet-wash)}
   .clip-h{display:flex;align-items:center;gap:14px;margin-bottom:10px}
-  .clip-h .lab{font-family:"Outfit",sans-serif;font-weight:700;font-size:1.05rem;width:84px;flex:none}
+  .clip-h .lab{font-family:"Outfit","Pretendard",sans-serif;font-weight:700;font-size:1.05rem;width:96px;flex:none}
   .clip-h audio{flex:1;height:36px;min-width:0}
-  .clip-h .st{font-family:"JetBrains Mono",monospace;font-size:.62rem;letter-spacing:.06em;color:var(--faint);width:94px;text-align:right;flex:none}
+  .clip-h .st{font-family:"JetBrains Mono",monospace;font-size:.62rem;letter-spacing:.06em;color:var(--faint);width:96px;text-align:right;flex:none;white-space:nowrap}
   .clip-h .st.ok{color:var(--teal)}
   .axis{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:5px 0}
-  .axis .an{font-size:.82rem;font-weight:600;width:84px;flex:none;color:var(--dim)}
+  .axis .an{font-size:.82rem;font-weight:600;width:96px;flex:none;color:var(--dim);line-height:1.25}
   .seg{display:flex;flex:1;min-width:280px;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
   .seg label{flex:1;text-align:center;cursor:pointer;font-size:.78rem;padding:7px 2px;border-right:1px solid var(--rule-lo);color:var(--dim);user-select:none;line-height:1.25}
   .seg label:last-child{border-right:0}
@@ -117,6 +120,8 @@
     .clip-h{flex-wrap:wrap} .clip-h .lab{width:auto} .clip-h .st{width:auto}
     .clip-h audio{flex-basis:100%;order:3}
     .axis .an{width:100%}
+    .refcard .lab.ref{width:100%}
+    .refcard .st{display:none}
     .seg{min-width:0} .seg label{font-size:.7rem}
   }
 
@@ -179,7 +184,7 @@ const T = {
     resume: (id, n, m) => `이 브라우저에 저장된 평가(ID ${id})가 있습니다. 본 평가 ${m}문항 중 ${n}문항을 마쳤습니다.`,
     resumeGo: "이어서 하기", resumeNew: "새로 시작",
     guideTitle: "평가 기준",
-    guideLede: "각 소리에 두 가지 점수를 매깁니다. 두 점수는 서로 독립적입니다. 깨끗하지만 요청과 다른 소리는 OVL은 높고 REL은 낮게 평가하세요.",
+    guideLede: "각 소리에 두 가지 점수를 매깁니다. 두 점수는 서로 독립적입니다. 깨끗하지만 요청과 다른 소리는 음질은 높게, 문장 정확도는 낮게 평가하세요.",
     rules: ["각 소리는 <b>끝까지 한 번 재생해야</b> 점수 버튼이 활성화됩니다. 몇 번이든 다시 들어도 됩니다.","<b>A는 원본(Reference)</b>으로 참고용이며 평가하지 않습니다. 평가는 <b>B–F</b>에만 합니다. B–F가 어떤 시스템의 출력인지는 공개되지 않습니다.","한 문항 안의 소리끼리 비교해도 되지만, 점수는 각 소리의 <b>절대적인</b> 수준에 맞춰 주세요.","요청 문장은 국문(위)과 영문(아래)으로 제시됩니다. 두 문장은 같은 장면을 설명합니다. 요청된 소리가 모두 들리는지, 사건의 순서·겹침·반복 횟수가 문장과 맞는지를 기준으로 판단하세요."],
     score: "점수", meaning: "의미",
     calibTitle: "볼륨 조정",
@@ -202,8 +207,8 @@ const T = {
     noStim: "평가 음원이 아직 준비되지 않았습니다. 연구자에게 문의해 주세요.",
     loadFail: "불러오기 실패",
     contact: "문의",
-    remindOVL: "<b>OVL</b> · 요청 문장은 무시하고, 소리 자체의 자연스러움과 깨끗함(잡음·왜곡·인공음).",
-    remindREL: "<b>REL</b> · 요청된 소리가 모두 있고, 사건의 순서·겹침·반복 횟수가 문장과 맞는가."
+    remindOVL: "<b>음질</b> · 요청 문장은 무시하고, 소리 자체의 자연스러움과 깨끗함(잡음·왜곡·인공음).",
+    remindREL: "<b>문장 정확도</b> · 요청된 소리가 모두 있고, 사건의 순서·겹침·반복 횟수가 문장과 맞는가."
   },
   en: {
     steps: ["Intro","Participant","Guidelines","Volume","Practice","Test","Done"],
@@ -227,7 +232,7 @@ const T = {
     resume: (id, n, m) => `This browser holds an unfinished test (ID ${id}): ${n} of ${m} test pages done.`,
     resumeGo: "Resume", resumeNew: "Start over",
     guideTitle: "Rating guidelines",
-    guideLede: "Each sound gets two independent scores. A clean sound that does not match the request should get a high OVL and a low REL.",
+    guideLede: "Each sound gets two independent scores. A clean sound that does not match the request should get high sound quality and low text accuracy.",
     rules: ["The rating buttons unlock after a sound has been <b>played to the end once</b>. You may replay as often as you like.","<b>A is the original recording (reference)</b>, for listening only — do not rate it. Rate <b>B–F</b> only; which system produced each is not revealed.","You may compare sounds on a page, but rate each on its <b>absolute</b> level.","Each request is given in Korean (top) and English (below); both describe the same scene. Judge relevance by whether every requested sound is present and whether the order, overlap, and number of repetitions match the text."],
     score: "Score", meaning: "Meaning",
     calibTitle: "Set your volume",
@@ -250,8 +255,8 @@ const T = {
     noStim: "The test audio is not ready yet. Please contact the researcher.",
     loadFail: "load failed",
     contact: "Contact",
-    remindOVL: "<b>OVL</b> · ignore the request; naturalness and cleanliness of the sound (noise, distortion, artifacts).",
-    remindREL: "<b>REL</b> · is every requested sound present, and do the order, overlap, and number of repetitions match the text?"
+    remindOVL: "<b>Sound quality</b> · ignore the request; naturalness and cleanliness of the sound (noise, distortion, artifacts).",
+    remindREL: "<b>Text accuracy</b> · is every requested sound present, and do the order, overlap, and number of repetitions match the text?"
   }
 };
 
@@ -426,16 +431,15 @@ function viewTrial(app){
   app.innerHTML = `${head}
     <div class="req"><span class="eyebrow">${t().request}</span><p>${esc(q.ko)}</p>${q.en ? `<p class="en" lang="en">${esc(q.en)}</p>` : ""}</div>
     <div class="remind"><div>${t().remindOVL}</div><div>${t().remindREL}</div></div>
-    ${q.ref ? `<div class="refcard"><div class="clip-h"><span class="lab" style="width:auto">${t().refLabel}</span>
-          <audio controls preload="auto" controlsList="nodownload noplaybackrate" src="${esc(q.ref)}"></audio>
-          <span class="st">${t().refNote}</span></div></div>` : ""}
+    ${q.ref ? `<div class="refcard"><div class="clip-h"><span class="lab ref">${t().refLabel}<small>${t().refNote}</small></span>
+          <audio controls preload="auto" controlsList="nodownload noplaybackrate" src="${esc(q.ref)}"></audio><span class="st" aria-hidden="true"></span></div></div>` : ""}
     <div id="clips">${tr.clips.map((sid, n) => {
       const R = S.ratings[rkey(phase, tr.rid, sid)] || {};
       return `<div class="clip" data-sid="${esc(sid)}">
         <div class="clip-h"><span class="lab">${t().sample} ${LETTERS[n + OFF(q)]}</span>
           <audio controls preload="auto" controlsList="nodownload noplaybackrate" src="${esc(clipFile(tr.rid, sid))}"></audio>
           <span class="st ${R.full ? "ok" : ""}">${R.full ? "✓ " + t().played : t().notPlayed}</span></div>
-        ${C.AXES.map(a => `<div class="axis"><span class="an">${esc(a.key)}</span>
+        ${C.AXES.map(a => `<div class="axis"><span class="an">${esc(ax(a).short || ax(a).name)}</span>
           <div class="seg ${R.full || !C.REQUIRE_FULL_PLAY ? "" : "locked"}" data-axis="${a.key}">${ax(a).labels.map((l, v) =>
             `<label class="${R[a.key] === v + 1 ? "on" : ""}" title="${esc(ax(a).name)}"><input type="radio" name="${esc(sid)}-${a.key}" value="${v + 1}" ${R[a.key] === v + 1 ? "checked" : ""}>${esc(l)}</label>`).join("")}</div></div>`).join("")}
       </div>`; }).join("")}</div>
