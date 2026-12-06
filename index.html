@@ -562,6 +562,19 @@ M = {
                                  clips: C.SYSTEMS.map(sys => ({ sid: sys, file: audioPath(sys, it.id) })) }))
 };
 S = newSession();
+// ?selftest=1 : sends ONE row with phase "selftest" (ignored by Table9 and analyze_mos.py) and prints the
+// collector's reply, so the researcher can check the Sheet connection from a normal browser in seconds.
+if (new URLSearchParams(location.search).has("selftest")){
+  chrome();
+  const row = COLS.map(c => ({ test_id: C.TEST_ID, session_id: "selftest-" + Date.now(), participant: "SELFTEST", lang, phase: "selftest",
+                               started_at: new Date().toISOString(), finished_at: new Date().toISOString() }[c] ?? ""));
+  $("#app").innerHTML = `<h2>Collector self-test</h2><pre class="code" id="st">POST ${esc(C.APPS_SCRIPT_URL || "(APPS_SCRIPT_URL empty)")}\n…</pre>`;
+  fetch(C.APPS_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ test_id: C.TEST_ID, columns: COLS, rows: [row] }) })
+    .then(r => r.text()).then(x => { $("#st").textContent += "\nresponse: " + x + ((() => { try { return JSON.parse(x).ok === true; } catch (e) { return false; } })() ? "\n\n✓ OK — the Sheet received 1 selftest row." : "\n\n✗ FAILED"); })
+    .catch(e => { $("#st").textContent += "\n✗ FAILED: " + e + "\n(open the /exec URL in an incognito window to see Google's message)"; });
+  return;
+}
 const empty = C.ITEMS.filter(it => !String(it.ko || "").trim()).map(it => it.id);
 if (empty.length){
   console.error("config.js: empty text for", empty);
