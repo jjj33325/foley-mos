@@ -202,7 +202,6 @@ const T = {
     doneTitle: "평가가 끝났습니다. 감사합니다!",
     sending: "결과를 전송하는 중입니다…",
     sent: "결과가 서버에 저장되었습니다.",
-    sentOpaque: "결과를 전송했습니다. (브라우저 보안 정책상 저장 확인 응답은 받지 못했습니다. 아래 CSV도 내려받아 연구자에게 보내 주시면 안전합니다.)",
     sendFail: "서버 전송에 실패했습니다. 아래 버튼으로 CSV 파일을 내려받아 연구자 이메일로 보내 주세요.",
     noServer: "아래 버튼으로 결과 CSV 파일을 내려받아 연구자 이메일로 보내 주세요.",
     dl: "결과 CSV 다운로드", resend: "다시 전송",
@@ -251,7 +250,6 @@ const T = {
     doneTitle: "All done — thank you!",
     sending: "Sending your results…",
     sent: "Your results were saved on the server.",
-    sentOpaque: "Results sent. (The browser's security policy hides the server's confirmation; please also download the CSV below and email it to the researcher.)",
     sendFail: "Sending failed. Please download the CSV below and email it to the researcher.",
     noServer: "Please download the CSV below and email it to the researcher.",
     dl: "Download results (CSV)", resend: "Send again",
@@ -548,18 +546,19 @@ async function send(statusEl){
   if (!C.APPS_SCRIPT_URL){ statusEl.textContent = t().noServer; return; }
   statusEl.textContent = t().sending;
   const body = JSON.stringify({ test_id: C.TEST_ID, columns: COLS, rows: rows() });
+  let r;
   try {
     // text/plain keeps this a CORS "simple request", so Apps Script needs no preflight handler
-    const r = await fetch(C.APPS_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
-    const j = await r.json();
-    if (j.ok){ S.submitted = true; save(); statusEl.textContent = t().sent + ` (${j.n} rows)`; return; }
-    throw new Error(j.error || "server");
+    r = await fetch(C.APPS_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
   } catch (e) {
-    try {
-      await fetch(C.APPS_SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
-      S.submitted = true; save(); statusEl.textContent = t().sentOpaque;
-    } catch (e2) { statusEl.innerHTML = `<span class="warn">${t().sendFail}</span>`; }
+    statusEl.innerHTML = `<span class="warn">${t().sendFail}</span>`; console.error("send failed:", e); return;
   }
+  let j = null;
+  try { j = await r.json(); } catch (e) {}
+  if (j && j.ok){ S.submitted = true; save(); statusEl.textContent = t().sent + ` (${j.n} rows)`; return; }
+  // The server answered but did not store the rows (e.g. unknown test_id): never report this as sent.
+  console.error("collector refused:", j || r.status);
+  statusEl.innerHTML = `<span class="warn">${t().sendFail}</span><br><small class="hint">${esc((j && j.error) || ("HTTP " + r.status))}</small>`;
 }
 function viewDone(app){
   S.finishedAt = S.finishedAt || new Date().toISOString(); save();
